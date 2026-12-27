@@ -134,14 +134,14 @@ namespace Helios
             return false;
         }
 
-        internal static bool Attach(IntPtr hwnd, out string error)
+        internal static bool Attach(IntPtr hwnd, out string error, bool english = false)
         {
-            error = "Для обоев требуется скрытое окно текущего приложения.";
+            error = english ? "The wallpaper needs a hidden window owned by this application." : "Для обоев требуется скрытое окно текущего приложения.";
             if (Pid(hwnd) != GetCurrentProcessId() || (Bits(hwnd, Style) & 0x10000000u) != 0)
                 return false;
             var a = new Anchor { Surface = hwnd, Manager = Manager() };
             Rect target;
-            error = "Рабочий стол Windows ещё не готов.";
+            error = english ? "The Windows desktop is not ready yet." : "Рабочий стол Windows ещё не готов.";
             if (a.Manager == Nil || IsHungAppWindow(a.Manager) || !Primary(out target)) return false;
 
             // The only request sent to Explorer. No changes to shell window
@@ -150,18 +150,18 @@ namespace Helios
             if (SendMessageTimeoutW(a.Manager, 0x052C, new UIntPtr(13u), new IntPtr(1),
                                     0x23 /* BLOCK | ABORTIFHUNG | ERRORONEXIT */, 1000, out ignored) == Nil)
                 return false;
-            error = "Не найден доступный слой фона за значками Windows.";
+            error = english ? "No wallpaper layer was found behind the desktop icons." : "Не найден доступный слой фона за значками Windows.";
             if (!FindLayer(a, target) || IsHungAppWindow(a.Container)) return false;
 
             bool raised = a.Container == a.Manager;
             uint style = (Bits(hwnd, Style) & ~(Popup | OverlappedWindow)) | Child | ClipChildren | ClipSiblings;
             uint ex = (Bits(hwnd, ExStyle) & ~(AppWindow | NoRedirection)) | NoActivate | ToolWindow;
             if (raised) ex |= Layered | Transparent;
-            error = "Не удалось подготовить окно фонового слоя.";
+            error = english ? "Could not prepare the wallpaper window." : "Не удалось подготовить окно фонового слоя.";
             if (!WriteBits(hwnd, Style, style) || !WriteBits(hwnd, ExStyle, ex)) return false;
             if (raised && !SetLayeredWindowAttributes(hwnd, 0, 255, LayerAlpha)) return false;
 
-            error = "Windows не разрешила разместить фон за значками.";
+            error = english ? "Windows could not place the wallpaper behind desktop icons." : "Windows не разрешила разместить фон за значками.";
             // An unowned top-level HWND legitimately has a null previous parent.
             SetParent(hwnd, a.Container);
             if (GetParent(hwnd) != a.Container) return false;

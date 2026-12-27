@@ -49,17 +49,19 @@ def check(folder):
     main='Helios-Windows.zip'
     source='Helios-Source.zip'
     player='SolarSystem-Lively.zip'
+    english='SolarSystem-Lively-EN.zip'
     preview='Helios-Preview.html'
     native='Helios.deskthemepack'
     checksums='SHA256SUMS.txt'
     with ZipFile(folder/main) as kit:
         files=validate_archive(kit)
-        required={'README.txt','START.html','LICENSE.md','docs/windows.md','docs/verification.md','Helios-Report.html',
-                  source,player,preview,native,'fallback.jpg',checksums}
+        required={'README.txt','START.html','START.en.html','LICENSE.md','docs/windows.md','docs/verification.md','Helios-Report.html',
+                  source,player,english,'README.en.txt',preview,native,'fallback.jpg',checksums}
         assert required <= files
         verify_digest(kit.read(checksums),{f:kit.read(f) for f in files if f!=checksums})
         Links().check(kit.read('START.html'),files)
-        for f in [source,player,preview,native,'fallback.jpg','START.html','README.txt','Helios-Report.html']:
+        Links().check(kit.read('START.en.html'),files)
+        for f in [source,player,english,preview,native,'fallback.jpg','START.html','README.txt','README.en.txt','Helios-Report.html']:
             assert kit.read(f)==(folder/f).read_bytes(),f
         Links().check(kit.read('Helios-Report.html'),())
         assert kit.read('README.txt').startswith(b'\xef\xbb\xbf')
@@ -73,12 +75,25 @@ def check(folder):
         with ZipFile(BytesIO(kit.read(player))) as app, ZipFile(BytesIO(kit.read(source))) as src:
             assets=validate_archive(app)
             srcfiles=validate_archive(src)
+            assert 'Helios/README.en.md' in srcfiles
+            with ZipFile(BytesIO(kit.read(english))) as en:
+                assert validate_archive(en)==assets
+                for name in assets-{'LivelyInfo.json','LivelyProperties.json'}:
+                    assert app.read(name)==en.read(name),name
+                for name in ['LivelyProperties.json','LivelyInfo.json']:
+                    assert not any('\u0400'<=c<='\u04ff' for c in en.read(name).decode('utf8'))
+                enprops=json.loads(en.read('LivelyProperties.json'))
+                for key,prop in json.loads(app.read('LivelyProperties.json')).items():
+                    for field,value in prop.items():
+                        if isinstance(value,(int,float,bool)) or field=='type':
+                            assert enprops[key][field]==value,(key,field)
+                assert enprops['now']['value']=='Now'
             assert {'Helios/native/Host.cs','Helios/native/WindowsUI.cs','Helios/native/Launcher.cs',
                     'Helios/native/DesktopLayer.cs','Helios/tools/desktop.py'}<=srcfiles
             if 'Helios-Setup.exe' in files:
                 portable=folder/'Helios-Portable-x64.zip'
                 with ZipFile(folder/'Helios-Install.zip') as setup, ZipFile(portable) as payload:
-                    assert {'README.txt','CREDITS.md','CC-BY-3.0.txt'}<=validate_archive(setup)
+                    assert {'README.txt','README.en.txt','CREDITS.md','CC-BY-3.0.txt'}<=validate_archive(setup)
                     for name in ('Helios-Setup.exe','WebView2-LICENSE.txt','WebView2-NOTICE.txt'):
                         assert setup.read(name)==kit.read(name)==(folder/name).read_bytes()
                     assert setup.read('README.txt').startswith(bytes.fromhex('efbbbf'))
@@ -100,7 +115,7 @@ def check(folder):
                 assert app.read(name)==src.read('Helios/app/'+name),name
             for name in ('CREDITS.md','CC-BY-3.0.txt'):
                 assert app.read(name)==kit.read('app/assets/maps/'+name)==src.read('Helios/app/assets/maps/'+name)
-            for name in ('resources.js','settings.js','vendor/astronomy.browser.min.js'):
+            for name in ('resources.js','settings.js','locales.js','vendor/astronomy.browser.min.js'):
                 assert app.read(name).replace(b'\r\n',b'\n') in standalone.replace(b'\r\n',b'\n')
             def assignment(filename,binding):
                 text=app.read(filename).decode('utf-8').strip()

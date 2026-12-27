@@ -14,6 +14,7 @@ app=root/'app'
 maps=app/'assets'/'maps'
 docs=root/'docs'
 runtime='SolarSystem-Lively.zip'
+english_runtime='SolarSystem-Lively-EN.zip'
 source='Helios-Source.zip'
 portable='Helios-Windows.zip'
 theme='Helios.deskthemepack'
@@ -73,6 +74,23 @@ def report_page():
     return html.replace('/*[DATA]*/',json.dumps(data,ensure_ascii=False).replace('<',r'\u003c'))
 
 
+def english_card(assets):
+    # Lively reads its own metadata at import. Both ZIPs carry the same bilingual scene.
+    locales=(app/'locales.js').read_text(encoding='utf-8').strip()
+    copy=json.loads(locales.removeprefix('globalThis.HelioCopy=').removesuffix(';'))['en']
+    schema=json.loads(assets['LivelyProperties.json'].read_text(encoding='utf-8'))
+    info=json.loads(assets['LivelyInfo.json'].read_text(encoding='utf-8'))
+    assert schema.keys()==copy['properties'].keys()
+    for key,translation in copy['properties'].items():
+        prop=schema[key]
+        assert set(translation)=={k for k,v in prop.items() if k in ('text','items','value') and isinstance(v,(str,list))}
+        if 'items' in prop:assert len(prop['items'])==len(translation['items'])
+        prop.update(translation)
+    info.update(copy['info'])
+    return {**assets,'LivelyProperties.json':json.dumps(schema,indent=2,ensure_ascii=False),
+            'LivelyInfo.json':json.dumps(info,indent=2,ensure_ascii=False)}
+
+
 def build_player(out):
     write_settings(app/'settings.js')
     write_resources(app/'resources.js')
@@ -83,6 +101,7 @@ def build_player(out):
     assets['CC-BY-3.0.txt']=maps/'CC-BY-3.0.txt'
     assert json.loads(assets['LivelyInfo.json'].read_text(encoding='utf-8'))['FileName'] in assets
     archive(out/runtime,assets)
+    archive(out/english_runtime,english_card(assets))
     (out/preview).write_text(standalone(),encoding='utf-8')
     shutil.copyfile(root/'still'/'fallback.jpg',out/'fallback.jpg')
     create_theme(out/'fallback.jpg',out/theme)
@@ -92,17 +111,22 @@ def source_paths():
     for path in sorted(root.rglob('*')):
         if not path.is_file():continue
         rel=path.relative_to(root)
-        if rel.parts[0] not in {'app','docs','tools','windows','native','tests','still','guide','README.md','LICENSE.md','CHANGELOG.md'}:continue
+        if rel.parts[0] not in {'app','docs','tools','windows','native','tests','still','guide','README.md','README.en.md','LICENSE.md','CHANGELOG.md'}:continue
         if '__pycache__' in rel.parts or rel.name.startswith('.') or rel.as_posix()=='app/resources.js':continue
         yield rel.as_posix(),path
+
+
+def readme(name):
+    return (root/'guide'/name).read_text(encoding='utf-8').replace('\n','\r\n').encode('utf-8-sig')
 
 
 def build_distribution(out,desktop=False):
     archive(out/source,{'Helios/'+name:path for name,path in source_paths()})
     (out/report).write_bytes(report_page().encode('utf-8'))
-    bundle={n:out/n for n in (runtime,preview,report,theme,source,'fallback.jpg')}
+    bundle={n:out/n for n in (runtime,english_runtime,preview,report,theme,source,'fallback.jpg')}
     bundle['START.html']=root/'guide'/'START.html'
-    bundle['README.txt']=b'\xef\xbb\xbf'+(root/'guide'/'README.txt').read_text(encoding='utf-8').replace('\n','\r\n').encode('utf-8')
+    bundle['START.en.html']=root/'guide'/'START.en.html'
+    for name in ('README.txt','README.en.txt'):bundle[name]=readme(name)
     for folder in (docs,root/'windows'):
         for p in folder.iterdir():
             if p.is_file() and not p.name.startswith('.'):bundle[p.relative_to(root).as_posix()]=p
@@ -119,13 +143,13 @@ def build_distribution(out,desktop=False):
     if desktop:
         setup={n:out/n for n in ('Helios-Setup.exe','WebView2-LICENSE.txt','WebView2-NOTICE.txt')}
         bundle.update(setup)
-        guide=(root/'guide'/'INSTALL.txt').read_text(encoding='utf-8').replace('\n','\r\n')
-        archive(out/'Helios-Install.zip',{**setup,'README.txt':guide.encode('utf-8-sig'),
+        archive(out/'Helios-Install.zip',{**setup,'README.txt':readme('INSTALL.txt'),
+                'README.en.txt':readme('INSTALL.en.txt'),
                 'CREDITS.md':maps/'CREDITS.md','CC-BY-3.0.txt':maps/'CC-BY-3.0.txt'})
     bundle['SHA256SUMS.txt']=''.join(hashlib.sha256(content(v)).hexdigest()+'  '+k+'\r\n' for k,v in sorted(bundle.items()))
     archive(out/portable,bundle)
     for name,path in bundle.items():
-        if name in ('START.html','README.txt'):(out/name).write_bytes(content(path))
+        if name in ('START.html','START.en.html','README.txt','README.en.txt'):(out/name).write_bytes(content(path))
     with (out/'SHA256SUMS.txt').open('w',encoding='utf-8') as f:
         for p in sorted(out.iterdir()):
             if p.is_file() and p.name!='SHA256SUMS.txt':

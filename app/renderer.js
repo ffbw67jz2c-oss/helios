@@ -11,6 +11,10 @@
   // Longitude of the texture centre depends on the map's original projection.
   const meridian=[.5,.5,.5,0,.5,.5,.5,.5];
   const widthFactor=[1.36,1.36,1.42,1.36,1.32,2.38,1.4,1.4];
+  function sceneError(key,detail=''){
+    const localized=()=>HelioControls.text()[key]+(detail?' — '+detail:'');
+    return Object.assign(new Error(localized()),{localized});
+  }
   function createProgram(gl,vsrc,fsrc){
     const p=gl.createProgram();
     function compile(type,src){
@@ -50,7 +54,7 @@
     const isSpace=key==='space', isField=key==='flow';
     const path=(isSpace||isField?'assets/'+key+'.png':'assets/maps/'+key+'.jpg');
     image.src=root.HelioAssets?.[key]||path;
-    try{ await image.decode(); }catch(e){ throw Error('Ресурс не загружен — '+path); }
+    try{ await image.decode(); }catch(e){ throw sceneError('resource',path); }
     // A 2K map oversamples even the largest planet, so cap GPU allocation.
     let src=image;
     const maxWidth=isSpace?3840:2048;
@@ -88,7 +92,7 @@
         alpha:false,antialias:false,premultipliedAlpha:true,depth:true,stencil:false,
         preserveDrawingBuffer:false,powerPreference:'default'
       });
-      if(!gl)throw Error('Для живой сцены нужен WebGL 2. Проверьте драйвер, аппаратное ускорение и WebView2.');
+      if(!gl)throw sceneError('webgl');
       const program=(v,f)=>createProgram(gl,v,f);
       this.space=program(S.quad,S.space);
       this.sun=program(S.quad,S.sun);
@@ -125,7 +129,7 @@
       gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
       gl.bindFramebuffer(gl.FRAMEBUFFER,this.fbo);
       gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,this.sky,0);
-      if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('Не хватает памяти для буфера кадра');
+      if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw sceneError('memory');
       gl.bindFramebuffer(gl.FRAMEBUFFER,null);
       this.cacheKey=null;this.solarTime=null;
       for(const layer of this.layers)layer.stamp=null;

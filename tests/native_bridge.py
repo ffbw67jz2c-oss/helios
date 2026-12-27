@@ -8,7 +8,7 @@ from web_env import assert_ok, launch, save_report, snapshot, wait
 
 ORIGIN = "https://helios.invalid/"
 BASE = 1798387200000  # 2026-12-27 16:00:00 UTC
-PANEL_JS = {"events.js", "settings.js", "model.js", "controls.js"}
+PANEL_JS = {"events.js", "settings.js", "model.js", "controls.js", "locales.js"}
 
 # Serialize on postMessage: a queued state must not share the mutable JS settings object.
 INIT = """
@@ -50,7 +50,7 @@ class Desktop:
                                            service_workers="block", device_scale_factor=1)
         self.context.route("**/*", self.serve)
         self.context.add_init_script(INIT)
-        self.wall = self.page("index.html", 896, 504)
+        self.wall = self.page("index.html?lang=ru", 896, 504)
         self.panel = None
         self.starts = 0
         self.edits = 0
@@ -118,7 +118,7 @@ class Desktop:
             self.panel.reload()
         else:
             assert self.panel is None
-            self.panel = self.page("controls.html", 392, height)
+            self.panel = self.page("controls.html?lang="+snapshot(self.wall)["lang"], 392, height)
         panel = self.panel
         assert panel.evaluate("HelioControls.panel && !HelioControls.wall && !window.Helio")
         assert panel.locator("#panel").is_visible() and panel.locator("main").is_hidden()
@@ -202,7 +202,8 @@ def layout(panel, height, shots):
         }""")
         print(height, name, dims, flush=True)
         if shots:
-            panel.screenshot(path=shots/f"panel-{height}-{name}.png", animations="disabled")
+            lang=panel.locator("html").get_attribute("lang")
+            panel.screenshot(path=shots/f"panel-{lang}-{height}-{name}.png", animations="disabled")
         assert dims["rect"] == [0, 0, 392, height], dims
         assert not dims["scrollX"] and not dims["scrollY"] and not dims["issues"], dims
         panel.locator("#done").click(trial=True)
@@ -219,6 +220,20 @@ def run(d, shots):
     initial = snapshot(wall)["planets"]
     panel = d.open(730)
     geometry = {730: layout(panel, 730, shots)}
+    english = {}
+    def switch(code):
+        before=snapshot(wall)
+        panel.locator("#lang-"+code).click()
+        state=d.flush("lang")
+        assert state['lang']==code and state['rate']==before['rate']
+        assert state['cfg']==before['settings']
+        for page in (wall,panel):
+            assert page.locator("html").get_attribute('lang')==code
+        if before["rate"]==1:
+            assert snapshot(wall)['planets']==before['planets']
+    switch("en")
+    english[730]=layout(panel,730,shots)
+    switch("ru")
     d.switch_side()
 
     # Burst input before the host acknowledges the first change.
@@ -254,6 +269,13 @@ def run(d, shots):
     storage = "JSON.parse(localStorage.getItem('helios.native.v2'))"
     assert wall.evaluate(storage) == persisted
 
+    switch("en")
+    english[600]=layout(panel,600,shots)
+    wait(wall,"document.querySelector('#meter').textContent.includes('fps')")
+    assert wall.locator('#names span').nth(2).text_content()=='Earth'
+    assert 'December' in wall.locator('#date').text_content()
+    tab(panel,'timeOptions')
+
     for key, rate in [("day", 86400), ("week", 604800)]:
         panel.locator("#" + key).click()
         state = d.flush(key)
@@ -266,6 +288,10 @@ def run(d, shots):
 
     # Recreated settings document should learn even the temporary rate from the wall.
     panel = d.open(600, reload=True)
+    assert panel.locator('#now').text_content()=='Now'
+    assert 'Fast forward' in wall.locator('#rate').text_content()
+    switch('ru')
+    assert 'Ускорение' in wall.locator('#rate').text_content()
     tab(panel, "timeOptions")
     assert panel.locator("#week").get_attribute("aria-pressed") == "true"
     panel.locator("#now").click()
@@ -315,6 +341,12 @@ def run(d, shots):
     # WindowsUI.PlacePanel requests 706 CSS pixels before working-area constraints.
     panel = d.open(706)
     geometry[706] = layout(panel, 706, shots)
+    # Repeated installer requests have no panel sequence number.
+    for code in ('en','ru'):
+        packet,=d.send({'type':'edit','key':'lang','value':code})
+        assert packet['lang']==code and packet['seq']==d.seq
+        d.deliver(packet)
+        if code=='en':english[706]=layout(panel,706,shots)
     d.switch_side()
     panel.locator("#reset").click()
     assert d.flush("reset")["cfg"] == defaults and wall.evaluate(storage) == defaults
@@ -322,10 +354,10 @@ def run(d, shots):
     d.dismiss("#close")
     assert_ok(wall)
     return {"mode": "Chromium, mock WebView2", "ready": d.starts, "edits": d.edits,
-            "rates": [86400, 604800, 1], "layout": geometry, "errors": d.errors,
+            "rates": [86400, 604800, 1], "layout": geometry, "englishLayout": english, "errors": d.errors,
             "verified": ["one WebGL2 context per scene, none in controls", "side button messages",
                          "delayed acknowledgements", "pause, edit, resume", "local time and UTC",
-                         "storage warning and recovery", "reopen and reload", "reset", "close"]}
+                         "RU/EN, labels, meter, date and installer override", "storage warning and recovery", "reopen and reload", "reset", "close"]}
 
 
 def main():

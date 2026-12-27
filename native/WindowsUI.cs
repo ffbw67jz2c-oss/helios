@@ -4,19 +4,64 @@ using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.IO;
+using System.Globalization;
+using static Helios.UiLanguage;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using Microsoft.Web.WebView2.WinForms;
 
 namespace Helios
 {
+    // The desktop and settings views share a single preference, independent of
+    // the WebView2 cache. Windows supplies the default until the user chooses.
+    internal static class UiLanguage
+    {
+        internal static string Code { get; private set; } =
+            ReadPreference() ?? (CultureInfo.CurrentUICulture.TwoLetterISOLanguageName=="ru"?"ru":"en");
+        internal static string Tr(string ru,string en){return Code=="ru"?ru:en;}
+        private static string PreferenceFile()
+        {
+            string local=Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+            if(string.IsNullOrEmpty(local)||!Path.IsPathRooted(local))throw new DirectoryNotFoundException();
+            return Path.Combine(local,"HeliosWallpaper","language.txt");
+        }
+        internal static string ReadPreference()
+        {
+            try
+            {
+                string path=PreferenceFile();
+                if(!File.Exists(path)||new FileInfo(path).Length>16)return null;
+                string text=File.ReadAllText(path).Trim();
+                return text=="ru"||text=="en"?text:null;
+            }
+            catch(Exception){return null;}
+        }
+        internal static bool SelectLanguage(string code)
+        {
+            if(code!="ru"&&code!="en")return false;
+            Code=code;
+            try
+            {
+                string path=PreferenceFile();
+                Directory.CreateDirectory(Path.GetDirectoryName(path));
+                if(File.Exists(path)&&(File.GetAttributes(path)&FileAttributes.ReparsePoint)!=0)return false;
+                File.WriteAllText(path,code);
+                return true;
+            }
+            catch(Exception){return false;}
+        }
+        internal static string SaveWarning {get{return Tr(
+            "Не удалось сохранить язык. Выбор действует до перезапуска.",
+            "Could not save the language. The selection applies to this session only.");}}
+    }
+
     internal static class Locations
     {
         internal static readonly string AppDir=AppDomain.CurrentDomain.BaseDirectory;
         internal static readonly string Profile=Path.Combine(Environment.GetFolderPath(
             Environment.SpecialFolder.LocalApplicationData),"HeliosWallpaper","WebView2");
         internal static readonly string Site=Path.Combine(AppDir,"site");
-        internal const string Name="Гелиос";
+        internal static string Name { get { return Tr("Гелиос","Helios"); } }
         internal static readonly string Program=Application.ExecutablePath;
         internal static Rectangle Work { get { return Screen.PrimaryScreen.WorkingArea; } }
         [DllImport("user32.dll")] internal static extern uint GetDpiForSystem();
@@ -26,16 +71,22 @@ namespace Helios
     // Shell links are the only auto-start mechanism. Never replace a different app's shortcut.
     internal static class Links
     {
-        private const string Title="Гелиос — Солнечная система.lnk";
-        private const string Signature="Гелиос • Обои Солнечной системы";
+        private const string TitleRu="Гелиос — Солнечная система.lnk";
+        private const string TitleEn="Helios — Solar System.lnk";
+        private const string SignatureRu="Гелиос • Обои Солнечной системы";
+        private const string SignatureEn="Helios • Solar System wallpaper";
         private static string LinkPath(bool startup,bool create)
         {
             var folder=Environment.GetFolderPath(startup?Environment.SpecialFolder.Startup:
                 Environment.SpecialFolder.Programs,create?Environment.SpecialFolderOption.Create:
                 Environment.SpecialFolderOption.DoNotVerify);
             if (string.IsNullOrEmpty(folder) || !Path.IsPathRooted(folder))
-                throw new IOException("Не найдена папка ярлыков Windows.");
-            return Path.Combine(folder, Title);
+                throw new IOException(Tr("Не найдена папка ярлыков Windows.","The Windows shortcut folder was not found."));
+            // Preserve existing names (including v1.1 shortcuts) when switching
+            // languages. Never create a second Startup entry for the same app.
+            string preferred=Path.Combine(folder,Tr(TitleRu,TitleEn));
+            string alternate=Path.Combine(folder,Tr(TitleEn,TitleRu));
+            return !File.Exists(preferred)&&File.Exists(alternate)?alternate:preferred;
         }
         private static bool Configure(bool startup, bool? enable)
         {
@@ -43,7 +94,7 @@ namespace Helios
             bool exists=File.Exists(file);
             if(!exists && enable!=true)return false;
             if(exists && (File.GetAttributes(file)&FileAttributes.ReparsePoint)!=0)
-                throw new IOException("Обнаружен посторонний ярлык.");
+                throw new IOException(Tr("Обнаружен посторонний ярлык.","This shortcut belongs to a different application."));
             Type type=Type.GetTypeFromProgID("WScript.Shell",true);
             dynamic shell=Activator.CreateInstance(type),link=null;
             try
@@ -52,9 +103,10 @@ namespace Helios
                 if(exists)
                 {
                     string target=(string)link.TargetPath;
-                    if((string)link.Description!=Signature ||
+                    string description=(string)link.Description;
+                    if((description!=SignatureRu && description!=SignatureEn) ||
                        !String.Equals(Path.GetFileName(target),"Helios.exe",StringComparison.OrdinalIgnoreCase))
-                        throw new IOException("Уже есть другой ярлык с именем "+Title);
+                        throw new IOException(Tr("Уже есть другой ярлык с именем ","A different shortcut already uses the name ")+Path.GetFileName(file));
                     if(!enable.HasValue)
                         return string.Equals(target,Locations.Program,StringComparison.OrdinalIgnoreCase);
                 }
@@ -63,7 +115,7 @@ namespace Helios
                     link.TargetPath=Locations.Program;
                     link.WorkingDirectory=Locations.AppDir;
                     link.Arguments=startup?"--signin":"--settings";
-                    link.Description=Signature;
+                    link.Description=Path.GetFileName(file)==TitleRu?SignatureRu:SignatureEn;
                     link.IconLocation=Locations.Program+",0";
                     link.Save();
                     return File.Exists(file);
@@ -92,7 +144,7 @@ namespace Helios
         internal WebSurface(bool panel)
         {
             IsPanel=panel;
-            Text=panel?"Гелиос — настройки":"Гелиос — фон";
+            Localize();
             AutoScaleMode=AutoScaleMode.None;
             ShowInTaskbar=false;
             StartPosition=FormStartPosition.Manual;
@@ -107,6 +159,10 @@ namespace Helios
                 KeyDown+=(s,e)=>{ if(e.KeyCode==Keys.Escape)Close(); };
             }
             else Bounds=Screen.PrimaryScreen.Bounds;
+        }
+        internal void Localize()
+        {
+            Text=IsPanel?Tr("Гелиос — настройки","Helios — Settings"):Tr("Гелиос — фон","Helios — Wallpaper");
         }
         internal void PlacePanel(bool left)
         {
@@ -138,8 +194,6 @@ namespace Helios
         internal Gear(Action open)
         {
             AutoScaleMode=AutoScaleMode.None;
-            Text="Настройки Гелиоса";
-            AccessibleName=Text;
             ShowInTaskbar=false;
             StartPosition=FormStartPosition.Manual;
             FormBorderStyle=FormBorderStyle.None;
@@ -148,10 +202,15 @@ namespace Helios
             Opacity=.52;
             Cursor=Cursors.Hand;
             hint=new ToolTip {InitialDelay=550,ShowAlways=true};
-            hint.SetToolTip(this,Text);
+            Localize();
             MouseEnter+=(s,e)=>{hot=true;Opacity=.99;Invalidate();};
             MouseLeave+=(s,e)=>{hot=false;Opacity=.52;Invalidate();};
             MouseClick+=(s,e)=>{if(e.Button==MouseButtons.Left)open();};
+        }
+        internal void Localize()
+        {
+            AccessibleName=Text=Tr("Настройки Гелиоса","Helios settings");
+            hint.SetToolTip(this,Text);
         }
         protected override void Dispose(bool disposing)
         {

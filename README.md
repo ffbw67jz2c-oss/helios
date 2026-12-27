@@ -1,12 +1,20 @@
 # Гелиос · Солнечная система в реальном времени
 
+**Русский** · [English](README.en.md)
+
 **Живые обои для Windows 11 x64** с локальным расчётом положений восьми планет. Солнце остаётся в центре, а каждый новый день меняет конфигурацию планет на рабочем столе.
 
-[Скачать для Windows](https://github.com/ffbw67jz2c-oss/helios/releases/download/v1.1.0/Helios-Install.zip) · [Видео настроек, 19 с](https://github.com/ffbw67jz2c-oss/helios/releases/download/v1.1.0/Helios-Gear.mp4) · [Все файлы выпуска](https://github.com/ffbw67jz2c-oss/helios/releases/tag/v1.1.0) · [Сборка из исходников](docs/build.md)
+[Скачать для Windows](https://github.com/ffbw67jz2c-oss/helios/releases/download/v1.2.0/Helios-Install.zip) · [Видео настроек, 22 с](https://github.com/ffbw67jz2c-oss/helios/releases/download/v1.2.0/Helios-Gear.mp4) · [Все файлы выпуска](https://github.com/ffbw67jz2c-oss/helios/releases/tag/v1.2.0) · [Сборка из исходников](docs/build.md)
 
 ![Солнце, восемь планет и золотистый пояс астероидов на тёмном звёздном фоне](still/fallback.jpg)
 
 *Кадр WebGL в разрешении 2560 × 1440. [Авторы карт и условия использования](app/assets/maps/CREDITS.md).*
+
+## Как сменить язык
+
+Вверху панели настроек нажмите **EN** для английского или **RU** для русского. Язык меню, подписи планет и даты изменятся сразу. Ракурс и скорость времени сохранятся. Выбор языка доступен и во время установки. При первом запуске программа использует русский язык для русскоязычной системы и английский для остальных языков.
+
+Для английской карточки в библиотеке Lively выберите [SolarSystem-Lively-EN.zip](https://github.com/ffbw67jz2c-oss/helios/releases/download/v1.2.0/SolarSystem-Lively-EN.zip). Обе версии обоев поддерживают переключение **RU / EN**.
 
 ## Что происходит на экране
 
@@ -23,15 +31,15 @@
 
 | Версия | Что делать |
 |---|---|
-| **[Установщик Windows x64](https://github.com/ffbw67jz2c-oss/helios/releases/download/v1.1.0/Helios-Install.zip)** | Распакуйте ZIP, откройте `Helios-Setup.exe` и нажмите **Установить и запустить**. Автозапуск можно отключить. |
-| [Переносимая](https://github.com/ffbw67jz2c-oss/helios/releases/download/v1.1.0/Helios-Portable-x64.zip) | Извлеките все файлы в одну папку и запустите `Helios.exe`. |
-| [Lively Wallpaper](https://github.com/ffbw67jz2c-oss/helios/releases/download/v1.1.0/SolarSystem-Lively.zip) | Перетащите ZIP без распаковки в [Lively](https://apps.microsoft.com/detail/9ntm2qc6qws7). Включите ввод мышью и дисковый кэш. |
-| [Просмотр без установки](https://github.com/ffbw67jz2c-oss/helios/releases/download/v1.1.0/Helios-Preview.html) | Скачайте HTML и откройте в Edge или Chrome с WebGL 2. Настройки открываются клавишей S или шестерёнкой. |
+| **[Установщик Windows x64](https://github.com/ffbw67jz2c-oss/helios/releases/download/v1.2.0/Helios-Install.zip)** | Распакуйте ZIP, откройте `Helios-Setup.exe` и нажмите **Установить и запустить**. Автозапуск можно отключить. |
+| [Переносимая](https://github.com/ffbw67jz2c-oss/helios/releases/download/v1.2.0/Helios-Portable-x64.zip) | Извлеките все файлы в одну папку и запустите `Helios.exe`. |
+| [Lively Wallpaper](https://github.com/ffbw67jz2c-oss/helios/releases/download/v1.2.0/SolarSystem-Lively.zip) | Перетащите ZIP без распаковки в [Lively](https://apps.microsoft.com/detail/9ntm2qc6qws7). Включите ввод мышью и дисковый кэш. |
+| [Просмотр без установки](https://github.com/ffbw67jz2c-oss/helios/releases/download/v1.2.0/Helios-Preview.html) | Скачайте HTML и откройте в Edge или Chrome с WebGL 2. Настройки открываются клавишей S или шестерёнкой. |
 
 > [!IMPORTANT]
 > Самостоятельная версия рассчитана на основной монитор, .NET Framework 4.8, WebGL 2 и [WebView2 Evergreen](https://developer.microsoft.com/microsoft-edge/webview2/). Установщик и проигрыватель без цифровой подписи. Если Windows блокирует запуск, оставьте защиту включённой и воспользуйтесь Lively. Интеграция с Проводником проверена на моделях системных вызовов. Испытания на реальном рабочем столе Windows 11 ещё предстоят.
 
-Перед запуском отключите другие живые обои на том же экране. Нажмите **Win+D** и откройте шестерёнку справа вверху. Если её не видно, щёлкните по пустому месту рабочего стола или по значку Гелиоса рядом с часами. Параметры применяются сразу.
+Перед обновлением завершите прежнюю версию Гелиоса через меню у часов. Перед запуском отключите другие живые обои на том же экране. Нажмите **Win+D** и откройте шестерёнку справа вверху. Если её не видно, щёлкните по пустому месту рабочего стола или по значку Гелиоса рядом с часами. Параметры применяются сразу.
 
 <details>
 <summary>Показать панель настроек</summary>
@@ -49,7 +57,7 @@
 
 Диапазон программы — **1900–2100 годы**. При сравнении с JPL Horizons на 18 контрольных датах максимальное угловое отклонение среди 144 положений составило **0,00598°**. Это результат выборки. Точность между контрольными датами может отличаться.
 
-[Расчёты и допущения](docs/astronomy.md) · [Графика и масштаб](docs/scene.md) · [Результаты испытаний](docs/verification.md) · [Интерактивный отчёт](https://github.com/ffbw67jz2c-oss/helios/releases/download/v1.1.0/Helios-Report.html)
+[Расчёты и допущения](docs/astronomy.md) · [Графика и масштаб](docs/scene.md) · [Результаты испытаний](docs/verification.md) · [Интерактивный отчёт](https://github.com/ffbw67jz2c-oss/helios/releases/download/v1.2.0/Helios-Report.html)
 
 ## Быстрый старт для разработчика
 

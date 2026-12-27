@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.Globalization;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
@@ -14,14 +15,21 @@ using System.Security.Cryptography;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using static Helios.Installer.Language;
 
-[assembly: AssemblyTitle("Гелиос • Установка")]
-[assembly: AssemblyProduct("Гелиос")]
-[assembly: AssemblyVersion("1.1.0.0")]
-[assembly: AssemblyFileVersion("1.1.0.0")]
+[assembly: AssemblyTitle("Helios Setup · Установка Гелиоса")]
+[assembly: AssemblyProduct("Helios · Гелиос")]
+[assembly: AssemblyVersion("1.2.0.0")]
+[assembly: AssemblyFileVersion("1.2.0.0")]
 
 namespace Helios.Installer
 {
+    internal static class Language
+    {
+        internal static bool Russian => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ru";
+        internal static string T(string ru, string en) => Russian ? ru : en;
+    }
+
     internal static class Program
     {
         [STAThread]
@@ -48,7 +56,8 @@ namespace Helios.Installer
             string local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
             if (string.IsNullOrEmpty(local) || !Path.IsPathRooted(local) ||
                 new DriveInfo(Path.GetPathRoot(local)).DriveType != DriveType.Fixed)
-                throw new IOException("Для установки нужна локальная папка профиля Windows.");
+                throw new IOException(T("Для установки нужна локальная папка профиля Windows.",
+                    "Your Windows profile folder must be on a local drive."));
 
             using (Stream data = Assembly.GetExecutingAssembly().GetManifestResourceStream("Helios.Payload"))
                 return Prepare(data, local);
@@ -158,7 +167,8 @@ namespace Helios.Installer
         {
             var attrs = File.GetAttributes(path);
             if ((attrs & FileAttributes.Directory) == 0 || (attrs & FileAttributes.ReparsePoint) != 0)
-                throw new IOException("Ожидалась обычная локальная папка. Проверьте путь\n" + path);
+                throw new IOException(T("Ожидалась обычная локальная папка. Проверьте путь\n",
+                    "Setup requires a local folder. Check the path below.\n") + path);
         }
 
         private static string EnsureChild(string parent, string name)
@@ -234,13 +244,16 @@ namespace Helios.Installer
 
         private static InvalidDataException BadPackage()
         {
-            return new InvalidDataException("Проверьте целостность установщика Helios-Setup.exe.");
+            return new InvalidDataException(T("Проверьте целостность установщика Helios-Setup.exe.",
+                "Check the integrity of Helios-Setup.exe and try again."));
         }
 
         private static IOException Conflict(string path)
         {
-            return new IOException("Состав папки отличается от установщика. Файлы оставлены на месте. " +
-                "Закройте «Гелиос», перенесите эту папку в безопасное место и повторите установку.\n\n" + path);
+            return new IOException(T("Состав папки отличается от установщика. Файлы оставлены на месте. " +
+                "Закройте «Гелиос», перенесите эту папку в безопасное место и повторите установку.",
+                "The files in this folder differ from the installation package. Your files are unchanged. " +
+                "Exit Helios, move this folder to a safe location and run setup again.") + "\n\n" + path);
         }
     }
 
@@ -250,13 +263,14 @@ namespace Helios.Installer
         private static readonly Color Muted = Color.FromArgb(179, 189, 205);
         private static readonly Color Amber = Color.FromArgb(247, 190, 113);
         private readonly CheckBox startup;
-        private readonly Button install, cancel;
-        private bool busy;
+        private readonly Button install, cancel, ru, en;
+        private readonly Label brand, subtitle, description, instructions, account;
+        private readonly bool lively;
+        private bool busy, explicitLanguage;
 
         internal SetupForm()
         {
             SuspendLayout();
-            Text = "Гелиос · Установка";
             Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
             BackColor = Color.FromArgb(17, 22, 32);
             ForeColor = Ink;
@@ -271,28 +285,23 @@ namespace Helios.Installer
 
             var banner = new OrbitBanner { Bounds = new Rectangle(0, 0, 552, 116) };
             Controls.Add(banner);
-            banner.Controls.Add(Caption("Гелиос", 26, 19, 255, 47, 24f, Ink, FontStyle.Bold));
-            banner.Controls.Add(Caption("Солнечная система в реальном времени", 29, 68, 308, 32, 10f, Amber));
-            Controls.Add(Caption("Живые обои появятся за значками на основном экране.\nТема и цвета Windows останутся прежними.",
-                28, 137, 497, 46, 10.5f, Ink));
-            Controls.Add(Caption("Для настройки нажмите на шестерёнку справа вверху.\n" +
-                "Для выхода щёлкните правой кнопкой по значку «Гелиос»\nрядом с часами и выберите «Выход».",
-                28, 188, 497, 69, 10.25f, Muted));
+            banner.Controls.Add(brand = Caption(26, 19, 255, 47, 24f, Ink, FontStyle.Bold));
+            banner.Controls.Add(subtitle = Caption(29, 68, 308, 32, 10f, Amber));
+            Controls.Add(description = Caption(28, 137, 497, 46, 10.5f, Ink));
+            Controls.Add(instructions = Caption(28, 188, 497, 69, 10.25f, Muted));
 
             startup = new CheckBox {
-                Text = "Запускать «Гелиос» при входе в Windows",
                 Bounds = new Rectangle(31, 260, 488, 29),
                 Checked = true, TabIndex = 0, Cursor = Cursors.Hand, ForeColor = Ink
             };
             Controls.Add(startup);
-            bool lively = IsLivelyRunning();
-            Controls.Add(Caption(lively
-                ? "Lively уже открыт. Отключите в нём обои на основном экране."
-                : "Установка только для вашей учётной записи.",
-                28, 294, 497, 32, 9.5f, lively ? Amber : Muted));
+            lively = IsLivelyRunning();
+            Controls.Add(account = Caption(28, 294, 497, 32, 9.5f, lively ? Amber : Muted));
+            Controls.Add(ru = LanguageButton("RU", "Русский", 30, 3));
+            Controls.Add(en = LanguageButton("EN", "English", 82, 4));
 
             cancel = new Button {
-                Text = "Отмена", Bounds = new Rectangle(172, 338, 115, 42),
+                Bounds = new Rectangle(172, 338, 115, 42),
                 FlatStyle = FlatStyle.Flat, ForeColor = Ink, BackColor = BackColor,
                 Cursor = Cursors.Hand, TabIndex = 2, DialogResult = DialogResult.Cancel
             };
@@ -300,7 +309,7 @@ namespace Helios.Installer
             cancel.FlatAppearance.MouseOverBackColor = Color.FromArgb(34, 41, 54);
             cancel.Click += (sender, args) => Close();
             install = new Button {
-                Text = "Установить и запустить", Bounds = new Rectangle(300, 338, 221, 42),
+                Bounds = new Rectangle(300, 338, 221, 42),
                 FlatStyle = FlatStyle.Flat, BackColor = Amber, ForeColor = Color.FromArgb(29, 22, 14),
                 Font = new Font("Segoe UI", 10f, FontStyle.Bold), Cursor = Cursors.Hand, TabIndex = 1
             };
@@ -313,14 +322,60 @@ namespace Helios.Installer
             AcceptButton = install;
             CancelButton = cancel;
             ActiveControl = install;
+            Translate();
             ResumeLayout(false);
         }
 
-        private static Label Caption(string text, int x, int y, int width, int height,
+        private Button LanguageButton(string code, string name, int x, int index)
+        {
+            var button = new Button {
+                Text = code, AccessibleName = name, Bounds = new Rectangle(x, 342, 48, 34),
+                FlatStyle = FlatStyle.Flat, Font = new Font("Segoe UI", 9f, FontStyle.Bold),
+                Cursor = Cursors.Hand, TabIndex = index
+            };
+            button.FlatAppearance.MouseOverBackColor = Color.FromArgb(50, 51, 56);
+            button.Click += (sender, args) => {
+                explicitLanguage = true;
+                // Change only the UI culture of this installer. Task.Run inherits it.
+                CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(code == "RU" ? "ru-RU" : "en-US");
+                Translate();
+            };
+            return button;
+        }
+
+        private void Translate()
+        {
+            Text = T("Гелиос · Установка", "Helios · Setup");
+            brand.Text = T("Гелиос", "Helios");
+            subtitle.Text = T("Солнечная система в реальном времени", "The Solar System in real time");
+            description.Text = T("Живые обои появятся за значками на основном экране.\nТема и цвета Windows останутся прежними.",
+                "Live wallpaper appears behind the icons on your main display.\nYour Windows theme and colors stay the same.");
+            instructions.Text = T("Для настройки нажмите на шестерёнку справа вверху.\n" +
+                "Для выхода щёлкните правой кнопкой по значку «Гелиос»\nрядом с часами и выберите «Выход».",
+                "Click the gear in the upper right to open settings.\n" +
+                "To quit, right-click the Helios icon next to the clock\nand choose Exit.");
+            startup.Text = T("Запускать «Гелиос» при входе в Windows", "Start Helios when I sign in to Windows");
+            account.Text = lively
+                ? T("Lively уже открыт. Отключите в нём обои на основном экране.",
+                    "Lively is running. Turn off its wallpaper on your main display.")
+                : T("Установка только для вашей учётной записи.", "Helios will be installed for your account only.");
+            cancel.Text = T("Отмена", "Cancel");
+            install.Text = T("Установить и запустить", "Install and launch");
+            foreach (Button button in new[] { ru, en })
+            {
+                bool active = (button == ru) == Russian;
+                button.ForeColor = active ? Amber : Muted;
+                button.BackColor = active ? Color.FromArgb(49, 40, 35) : BackColor;
+                button.FlatAppearance.BorderColor = active ? Amber : Color.FromArgb(76, 85, 101);
+                button.AccessibleDescription = active ? T("Выбранный язык", "Selected language") : null;
+            }
+        }
+
+        private static Label Caption(int x, int y, int width, int height,
             float points, Color color, FontStyle style = FontStyle.Regular)
         {
             return new Label {
-                Text = text, AutoSize = false, Bounds = new Rectangle(x, y, width, height),
+                AutoSize = false, Bounds = new Rectangle(x, y, width, height),
                 Font = new Font("Segoe UI", points, style), ForeColor = color,
                 BackColor = Color.Transparent, UseMnemonic = false
             };
@@ -351,19 +406,21 @@ namespace Helios.Installer
             if (busy) return;
             busy = true;
             bool auto = startup.Checked;
-            install.Enabled = cancel.Enabled = startup.Enabled = false;
-            install.Text = "Проверка файлов…";
+            install.Enabled = cancel.Enabled = startup.Enabled = ru.Enabled = en.Enabled = false;
+            install.Text = T("Проверка файлов…", "Checking files…");
             UseWaitCursor = true;
             try
             {
                 string exe = await Task.Run((Func<string>)Deployment.Install);
                 var info = new ProcessStartInfo {
                     FileName = exe, WorkingDirectory = Path.GetDirectoryName(exe),
-                    Arguments = auto ? "--setup --autostart" : "--setup --manual",
+                    Arguments = (auto ? "--setup --autostart" : "--setup --manual") +
+                        (explicitLanguage ? T(" --lang=ru", " --lang=en") : ""),
                     UseShellExecute = false
                 };
                 using (var child = Process.Start(info))
-                    if (child == null) throw new IOException("Windows не запустила приложение.");
+                    if (child == null) throw new IOException(T("Windows не запустила приложение.",
+                        "Windows could not start the application."));
                 busy = false;
                 Close();
             }
@@ -371,9 +428,9 @@ namespace Helios.Installer
             {
                 busy = false;
                 UseWaitCursor = false;
-                install.Text = "Установить и запустить";
-                install.Enabled = cancel.Enabled = startup.Enabled = true;
-                MessageBox.Show(this, "Не удалось запустить «Гелиос».\n\n" + error.Message,
+                Translate();
+                install.Enabled = cancel.Enabled = startup.Enabled = ru.Enabled = en.Enabled = true;
+                MessageBox.Show(this, T("Не удалось запустить «Гелиос».", "Helios could not start.") + "\n\n" + error.Message,
                     Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }

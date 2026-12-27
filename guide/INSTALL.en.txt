@@ -1,0 +1,53 @@
+HELIOS 1.2   /   Live wallpaper for Windows 11 x64
+
+1. Extract the ZIP. If another live wallpaper is running on your primary
+   display, stop it there. If you are upgrading, exit Helios first.
+2. Open Helios-Setup.exe. Select EN for English or RU for Russian and click
+   Install and launch. Leave the startup option checked if you want Helios
+   to start when you sign in.
+3. Press Win+D and click the small gear at the top right of the desktop.
+   If you cannot see it, click an empty spot on the desktop. You can also
+   click the Helios icon next to the clock or open Helios from Start.
+
+CHANGE YOUR SETTINGS
+
+Click EN or RU at the top of the panel to switch languages immediately.
+Helios remembers your choice. On first use, it defaults to Russian on
+Russian-language systems and English elsewhere.
+
+View       Adjust the camera, zoom, orbit lines and planet labels.
+Time       Turn on the local clock or speed up the simulation. Select Now
+           to return to the current date and time.
+Graphics   Change the Sun's brightness, dust, quality and 30 or 60 fps limit.
+
+The arrow moves the panel to the opposite corner. Changes take effect
+immediately. Click Done or press Esc to close the panel. Helios restores
+your display settings on launch and starts in real time.
+
+STOP OR REMOVE HELIOS
+
+Right-click the Helios icon next to the clock. Select Pause, Start with
+Windows or Exit. Exit brings back the underlying Windows background.
+
+To remove Helios, select Stop and remove shortcuts… and confirm. Once
+Helios exits, delete the version folder it opened. To clear preferences
+for all versions, close every copy of Helios and remove only these items
+from %LOCALAPPDATA%\HeliosWallpaper
+
+  WebView2       Settings and local browser data
+  language.txt   Language preference
+
+REQUIREMENTS
+
+Helios installs for the current user and preserves the Windows theme,
+colors and static background. It requires WebGL 2, .NET Framework 4.8 and
+the Microsoft Edge WebView2 Evergreen Runtime. Windows 11 usually includes
+these components. Microsoft provides WebView2 at
+https://developer.microsoft.com/microsoft-edge/webview2/
+
+The installer and app are unsigned. If Windows blocks them, keep security
+protections enabled. You can import the separate SolarSystem-Lively-EN.zip
+package into Lively Wallpaper from the Microsoft Store.
+
+Desktop integration was tested with simulated Windows services. Operation
+with Windows Explorer on a real Windows 11 desktop remains unverified.

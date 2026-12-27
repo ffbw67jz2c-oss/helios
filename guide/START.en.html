@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>Helios • Windows 11 setup</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--amber:#f7c883;--muted:#b9c3cf;--line:#ffffff1a}
+html{background:#080b10}
+body{overflow-wrap:anywhere;margin:0 auto;width:min(1100px,100%);color:#f5f7fb;font:16px/1.6 "Segoe UI Variable","Segoe UI",system-ui,sans-serif;letter-spacing:-.006em}
+header{margin:0;display:grid;grid-template-columns:1fr 1.6fr;min-height:320px;align-items:center;padding:32px 0 32px 30px}
+header img{width:100%;mask-image:linear-gradient(to right,transparent,#000 14%,#000 93%,transparent);pointer-events:none}
+small{font-size:12px;line-height:1.4;letter-spacing:.13em;color:var(--amber);font-weight:550;text-transform:uppercase}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(54px,6.1vw,76px);font-weight:580;line-height:1.23;letter-spacing:-.055em}
+h2{font-size:27px;font-weight:560;letter-spacing:-.03em}
+h3{font-size:18px;font-weight:600;line-height:1.45}
+header p{font-size:18px;line-height:1.4;max-width:338px;margin-top:8px;color:#c5cfdb;text-wrap:balance}
+a{color:var(--amber);text-underline-offset:.2em;text-decoration-color:#fac48077}
+a:hover{text-decoration-color:var(--amber)}
+a.cta{border-radius:11px;background:var(--amber);color:#221911;padding:11px 20px;display:inline-block;font-size:15px;text-decoration:none;font-weight:600;margin-top:24px}
+a.cta:hover{background:#ffdfa8}
+a.cta svg{vertical-align:-2px;margin-left:8px}
+main,footer{margin:0 30px}
+section{padding:24px 0 30px;border-top:1px solid var(--line)}
+ol{padding:0;list-style:none;counter-reset:item}
+li{margin:21px 0;display:grid;grid-template-columns:46px 1fr;gap:12px;counter-increment:item}
+li::before{content:counter(item,decimal-leading-zero);color:var(--amber);font-weight:380;font-size:22px;line-height:1.25;font-variant-numeric:tabular-nums}
+li p,details p,.columns p{margin-top:5px;color:var(--muted);max-width:900px}
+code{font:14px/1.5 "Cascadia Mono",Consolas,monospace;color:#f1dcb8;overflow-wrap:anywhere}
+.columns{display:grid;grid-template-columns:1fr 1fr;gap:48px}
+strong{font-weight:600;color:#f4f4f5}
+summary{cursor:pointer;padding:12px 0;color:#e3e7ed;font-weight:550}
+details+details{border-top:1px solid var(--line)}
+details p{margin:0 0 17px}
+footer{padding:0 0 45px;color:#98a5b6;font-size:13px}
+footer a{color:inherit;text-decoration-color:#ffffff32}
+@media(max-width:750px){
+body{font-size:15px}
+header{display:flex;flex-direction:column-reverse;align-items:flex-start;padding:0 0 26px}
+header>div{padding:0 22px}
+header img{max-height:300px;object-fit:contain}
+main,footer{margin:0 22px}
+.columns{grid-template-columns:1fr;gap:22px}
+li{grid-template-columns:30px 1fr}
+}
+</style>
+</head>
+<body>
+<header>
+<div>
+<small>Live wallpaper for Windows 11</small>
+<h1>Helios</h1>
+<p>The Solar System on your desktop, running in real time.</p>
+<a class="cta" href="Helios-Preview.html">Open preview<svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+<p><a href="START.html" hreflang="ru" lang="ru">Русский</a></p>
+</div>
+<img src="fallback.jpg" alt="Eight planets and a golden asteroid belt around the Sun in Helios">
+</header>
+<main>
+<section>
+<h2>Set up Helios on your primary display</h2>
+<ol>
+<li><div><h3>Run <code>Helios-Setup.exe</code></h3>
+<p>Extract the ZIP and stop any other live wallpaper on this display. If you are upgrading, exit the previous version first. Choose <strong>EN</strong> for English and click <strong>Install and launch</strong>. Leave startup enabled to launch Helios when you sign in. Helios preserves your Windows background and colors.</p></div></li>
+<li><div><h3>Press Win+D and click the gear at the top right</h3>
+<p>If the gear is hidden, click an empty spot on the desktop or click the Helios icon next to the clock. Choose <strong>EN</strong> or <strong>RU</strong> at the top of the panel to change the language immediately. The arrow moves the panel to the other side. Click <strong>Done</strong> or press Esc to close it.</p></div></li>
+<li><div><h3>Use the Helios icon next to the clock</h3>
+<p>Right-click the icon to pause, change <strong>Start with Windows</strong> or select <strong>Exit</strong>. To uninstall, choose <strong>Stop and remove shortcuts…</strong> and confirm. After Helios exits, delete the version folder it opened.</p></div></li>
+</ol>
+<details><summary>Compatibility and digital signatures</summary><p>The app requires Windows 11 x64, WebGL 2, .NET Framework 4.8 and WebView2. The installer and app are unsigned. If Windows blocks them or your package omits the EXE, keep security protections enabled and try Lively below. Desktop integration was tested with simulated Windows services. Testing on a real Windows 11 desktop is still pending.</p></details>
+</section>
+<section>
+<h2>Use Lively Wallpaper instead</h2>
+<ol>
+<li><div><h3>Save your current theme</h3>
+<p>Open <strong>Windows Settings → Personalization → Themes</strong>. Save your theme and note the name of your current live wallpaper. The optional <code>windows\01-Start.cmd</code> helper records selected settings and file paths. Keep your original background images separately.</p></div></li>
+<li><div><h3>Open Lively Wallpaper</h3>
+<p>If needed, install the free app by rocksdanister from the <a href="https://apps.microsoft.com/detail/9ntm2qc6qws7">Microsoft Store</a>. Choose your display and keep WebView2 as the web player. The scene runs offline.</p></div></li>
+<li><div><h3>Drag the wallpaper ZIP into Lively</h3>
+<p>Use <strong>SolarSystem-Lively-EN.zip</strong> for an English settings card or <strong>SolarSystem-Lively.zip</strong> for a Russian card. Keep the ZIP intact. Click the new Helios card in the library and press <strong>Win+D</strong>. Both versions let you switch the wallpaper interface between English and Russian.</p></div></li>
+<li><div><h3>Enable mouse input and pause during games</h3>
+<p>In Lively, set the input device to <strong>Mouse</strong> to use the gear. Enable <strong>Disk cache</strong> to save changes between launches. Choose <strong>General → Start with Windows</strong> to start at sign-in. Under <strong>Performance</strong>, set full-screen apps to pause the wallpaper.</p></div></li>
+</ol>
+</section>
+<section class="columns">
+<div><h3>Adjust the scene</h3><p>Open the gear or right-click the Lively card to customize the wallpaper. Start with high quality and 30 fps. Use <strong>View</strong> to show planet labels and <strong>Time</strong> to show your local clock. After fast-forwarding, choose <strong>Time → Now</strong> to return to real time.</p></div>
+<div><h3>Dark mode and an amber accent</h3><p>After saving your theme, you can open <code>Helios.deskthemepack</code> to apply a dark Windows theme with a static background. To set the accent color manually, open Windows color settings and try <strong>#D8953D</strong>.</p></div>
+</section>
+<section>
+<details><summary>Preview the scene without installing</summary><p>Open <a href="Helios-Preview.html">Helios-Preview.html</a> in Edge or Chrome with WebGL 2. Click the gear or press S. <strong>Save frame</strong> exports a PNG without labels. The preview, Windows app and Lively have separate settings. A <a href="fallback.jpg">2560 × 1440 JPEG</a> is also available as a static wallpaper.</p></details>
+<details><summary>Change the language</summary><p>Helios defaults to Russian if Windows or the browser uses Russian, and English otherwise. Click <strong>EN</strong> or <strong>RU</strong> in the panel to change the controls, date display and planet labels. Helios remembers the language when local storage is available. Your time zone and the planets’ positions stay the same.</p></details>
+<details><summary>Check performance or capture the desktop</summary><p>The optional PowerShell helpers are in Russian. Enable the frame counter under <strong>Graphics</strong>. Run <code>windows\03-Measure.cmd</code>, press Win+D within eight seconds and leave the desktop visible for 40 seconds. Repeat with a full-screen window to compare results. Hide personal files and notifications before running <code>windows\04-Screenshot.cmd</code>. It captures the primary display after confirmation and an eight-second delay. Results stay on your PC in <code>%LOCALAPPDATA%\HeliosWallpaper</code>.</p></details>
+<details><summary>Stop the wallpaper and restore your desktop</summary><p>For the Windows app, right-click its icon next to the clock and choose <strong>Exit</strong>. In Lively, switch back to your previous wallpaper or close the wallpaper on this display. Restore any startup options and system theme settings you changed. <code>windows\02-Rollback.cmd</code> opens your saved records and Windows theme settings for manual restoration.</p></details>
+<details><summary>How Helios calculates planet positions</summary><p>Astronomy Engine 2.1.19 uses the current UTC instant from your computer’s clock. Helios compresses distances and enlarges the bodies for visibility. The supported years are 1900 through 2100. The largest angular difference across 144 comparisons with NASA/JPL Horizons was 0.00598°. The textures and clouds are illustrative. <code>Helios-Source.zip</code> contains the source code and tests.</p></details>
+</section>
+<section><h2>Explore the accuracy checks</h2><p>Open the <a href="Helios-Report.html" hreflang="ru">interactive report in Russian</a>. Choose one of 18 test dates to compare planet positions with NASA/JPL Horizons. The report also includes performance measurements from a Linux test system.</p></section>
+</main>
+<footer>See <a href="README.en.txt">README.en.txt</a> for the English quick start. Technical notes in Russian are in <code>docs</code>. Map credits and licenses are in <code>app\assets\maps\CREDITS.md</code>.</footer>
+</body>
+</html>

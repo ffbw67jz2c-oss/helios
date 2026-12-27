@@ -32,6 +32,47 @@ def current(page,iso):
     return state['planets']
 
 
+def test_language(browser,package,preview):
+    for src,locale,initial,selected in [(package,'ru-RU','ru','en'),
+                                        (preview,'en-US','en','ru'),
+                                        (package,'de-DE','en','ru')]:
+        p=open_app(browser,1090,690,package=src,init=INIT,locale=locale)
+        wait(p)
+        assert snapshot(p)['lang']==initial
+        previous=current(p,BASE)
+        p.locator('#open').click()
+        p.locator('#opt-labels').check()
+        p.locator('#opt-tilt').fill('41')
+        wait(p,'Helio.snapshot().settings.tilt===41 && !document.querySelector("#names").hidden')
+        p.locator('#lang-'+selected).click()
+        assert p.locator('html').get_attribute('lang')==selected
+        assert snapshot(p)['settings']['tilt']==41
+        assert p.locator('#names span').all_text_contents()[2]==('Earth' if selected=='en' else 'Земля')
+        assert p.locator('#opt-tilt').get_attribute('aria-label')==('Tilt from overhead' if selected=='en' else 'Наклон от вида сверху')
+        assert [b['p'] for b in snapshot(p)['planets']]==[b['p'] for b in previous]
+        p.locator('[data-tab=timeOptions]').click()
+        p.locator('#week').click()
+        wait(p,'Helio.snapshot().rate===604800')
+        p.locator('#lang-'+initial).click()
+        assert snapshot(p)['rate']==604800
+        p.locator('#lang-'+selected).click()
+        p.reload()
+        wait(p)
+        state=snapshot(p)
+        assert state['lang']==selected and state['rate']==1 and state['settings']['tilt']==41
+        p.evaluate('testUTC=Date.UTC(2110,0,1)')
+        wait(p,'Helio.snapshot().outside')
+        for code,word in [('en','supported range'),('ru','эфемерид')]:
+            if p.locator('#panel').is_hidden():p.locator('#open').click()
+            p.locator('#lang-'+code).click()
+            assert word in p.locator('#notice').text_content()
+        p.evaluate('testUTC=Date.UTC(2026,11,27,16)')
+        wait(p,'!Helio.snapshot().outside')
+        assert_ok(p)
+        p.close()
+    ok('RU и EN, автоматический язык, переключение без сдвига координат, сохранение выбора и сообщения о датах')
+
+
 def test_gear(browser,package):
     p=open_app(browser,1280,720,init=INIT,package=package)
     wait(p)
@@ -274,6 +315,7 @@ def run(options):
         verify_motion(browser,options.package)
         ok("Движение пыли и астероидов на границе интервала и при входном времени до пяти лет непрерывной работы")
         test_gear(browser,options.package)
+        test_language(browser,options.package,options.preview or options.package)
         test_clock(browser,options.package)
         test_zones(browser,options.package)
         test_cadence(browser,options.package)

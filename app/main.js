@@ -1,12 +1,12 @@
 (function(root){
   'use strict';
   const $=id=>document.getElementById(id);
-  const {cfg,clock,set,preview}=HelioControls;
+  const {cfg,clock,text,stamp}=HelioControls;
   const events=HelioEvents;
   const canvas=$('sky');
-  const labelNodes=HelioModel.names.map(name=>{
+  const labelNodes=HelioModel.names.map(()=>{
     const span=document.createElement('span');
-    span.textContent=name;$('names').appendChild(span);return span;
+    $('names').appendChild(span);return span;
   });
   const stat={ready:false,frames:0,measured:0,epoch:null,zone:null,blocked:false,lastError:''};
   let renderer,frame=0,due=0,stopped=true,dirty=true,lost=false;
@@ -15,16 +15,13 @@
   let wantSave=false;
   const pad=n=>String(n).padStart(2,'0');
   const time=d=>[d.getHours(),d.getMinutes(),d.getSeconds()].map(pad).join(':');
-  function stamp(d){
-    return pad(d.getDate())+'.'+pad(d.getMonth()+1)+'.'+d.getFullYear()+'  '+time(d);
-  }
   function updateTime(utc,wall){
     const d=new Date(utc);
     $('localTime').hidden=!cfg.clock;
     if(cfg.clock){
       const real=new Date(wall);
       $('hours').textContent=time(real);
-      $('date').textContent=real.toLocaleDateString('ru-RU',{weekday:'long',day:'numeric', month:'long', year:'numeric'});
+      $('date').textContent=real.toLocaleDateString(text().locale,{weekday:'long',day:'numeric', month:'long', year:'numeric'});
     }
     stat.zone=d.getTimezoneOffset();
     $('modelTime').textContent=stamp(d);
@@ -96,7 +93,7 @@
   function error(e){
     stat.lastError=String(e?.message||e);
     console.error(e);events.failed?.(stat.lastError);
-    notice('Не удалось запустить сцену.\n'+stat.lastError+'\nВ комплекте есть статичный фон fallback.jpg.');
+    lastFailure=e;refreshLanguage();
     visibility();
   }
   function saveFrame(utc){
@@ -118,11 +115,10 @@
     const epoch=clock.read(wall,mono);
     if(epoch<HelioAstro.minMs||epoch>HelioAstro.maxMs||!Number.isFinite(epoch)){
       if(!outside){
-        notice('Дата вне диапазона эфемерид 1900–2100 гг.\nПроверьте системное время или вернитесь в режим «Сейчас».');
         canvas.hidden=$('names').hidden=$('localTime').hidden=$('meter').hidden=true;
         outside=true;started();
         bodies=view=null;stat.epoch=null;stat.outside=true;
-        if(clock.rate!==1)$('modelTime').textContent='Вне диапазона';
+        showRange();
       }
       return;
     }
@@ -160,7 +156,7 @@
       frameStart=mono;frameCount=0;
     }
     if(cfg.stats && (!frameCount||dirty)){
-      $('meter').textContent=(stat.measured?stat.measured.toFixed(1):'…')+' кадр/с   ·   '+canvas.width+' × '+canvas.height;
+      $('meter').textContent=(stat.measured?stat.measured.toFixed(1):'…')+' '+text().fpsUnit+'   ·   '+canvas.width+' × '+canvas.height;
     }
     stat.frames++;frameCount++;dirty=false;started();
   }
@@ -175,7 +171,7 @@
     frame=requestAnimationFrame(tick);
   }
   async function start(){
-    stat.ready=false;stat.lastError='';lost=false;
+    stat.ready=false;stat.lastError='';lost=false;lastFailure=null;
     try{
       renderer=new HelioRenderer(canvas);
       await renderer.ready;
@@ -183,6 +179,25 @@
       stat.ready=true;notice();visibility();
     }catch(e){if(!lost)error(e);}
   }
+  let lastFailure=null;
+  function showRange(){
+    notice(text().range);
+    $('modelTime').textContent=$('localStamp').textContent=text().outside;
+    $('utcStamp').textContent='';
+  }
+  function refreshLanguage(){
+    const t=text(),names=t.planets||HelioModel.names;
+    labelNodes.forEach((label,i)=>{label.textContent=names[i];});
+    if(lastFailure){
+      stat.lastError=lastFailure.localized?.()||String(lastFailure.message||lastFailure);
+      notice([t.fail,stat.lastError,t.fallback].join('\n'));
+    }else if(lost)notice(t.restart);
+    else if(outside)showRange();
+    else if(stat.epoch!==null)updateTime(stat.epoch,Date.now());
+    invalidate();
+  }
+  events.language=refreshLanguage;
+  refreshLanguage();
   events.change=invalidate;
   events.playback=visibility;
   events.save=()=>{wantSave=true;invalidate();};
@@ -192,13 +207,13 @@
   window.addEventListener('focus',invalidate);
   canvas.addEventListener('webglcontextlost',e=>{
     e.preventDefault();lost=true;stat.ready=false;visibility();
-    notice('Видеоустройство перезапускается. Ожидание восстановления WebGL…');
+    notice(text().restart);
   });
   canvas.addEventListener('webglcontextrestored',start);
   // Read-only diagnostic snapshot. No time, location or network permissions.
   root.Helio=Object.freeze({
     snapshot(){
-      return { ...stat, rate:clock.rate, settings:{...cfg},
+      return { ...stat, lang:HelioControls.lang, rate:clock.rate, settings:{...cfg},
         width:canvas.width,height:canvas.height,
         planets:bodies?.map((b,i)=>({name:b.name,p:[...b.p],center:[...view.planets[i].center],size:view.planets[i].size})),
         scale:view?.scale,sun:view?.sun };

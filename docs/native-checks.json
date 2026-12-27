@@ -1,13 +1,120 @@
 {
   "mode": "Chromium, mock WebView2",
   "ready": 2,
-  "edits": 16,
+  "edits": 20,
   "rates": [
     86400,
     604800,
     1
   ],
   "layout": {
+    "730": {
+      "graphics": {
+        "rect": [
+          0,
+          0,
+          392,
+          730
+        ],
+        "scrollX": 0,
+        "scrollY": 0,
+        "issues": []
+      },
+      "timeOptions": {
+        "rect": [
+          0,
+          0,
+          392,
+          730
+        ],
+        "scrollX": 0,
+        "scrollY": 0,
+        "issues": []
+      },
+      "look": {
+        "rect": [
+          0,
+          0,
+          392,
+          730
+        ],
+        "scrollX": 0,
+        "scrollY": 0,
+        "issues": []
+      }
+    },
+    "600": {
+      "graphics": {
+        "rect": [
+          0,
+          0,
+          392,
+          600
+        ],
+        "scrollX": 0,
+        "scrollY": 0,
+        "issues": []
+      },
+      "timeOptions": {
+        "rect": [
+          0,
+          0,
+          392,
+          600
+        ],
+        "scrollX": 0,
+        "scrollY": 0,
+        "issues": []
+      },
+      "look": {
+        "rect": [
+          0,
+          0,
+          392,
+          600
+        ],
+        "scrollX": 0,
+        "scrollY": 0,
+        "issues": []
+      }
+    },
+    "706": {
+      "graphics": {
+        "rect": [
+          0,
+          0,
+          392,
+          706
+        ],
+        "scrollX": 0,
+        "scrollY": 0,
+        "issues": []
+      },
+      "timeOptions": {
+        "rect": [
+          0,
+          0,
+          392,
+          706
+        ],
+        "scrollX": 0,
+        "scrollY": 0,
+        "issues": []
+      },
+      "look": {
+        "rect": [
+          0,
+          0,
+          392,
+          706
+        ],
+        "scrollX": 0,
+        "scrollY": 0,
+        "issues": []
+      }
+    }
+  },
+  "englishLayout": {
     "730": {
       "graphics": {
         "rect": [
@@ -121,6 +228,7 @@
     "delayed acknowledgements",
     "pause, edit, resume",
     "local time and UTC",
+    "RU/EN, labels, meter, date and installer override",
     "storage warning and recovery",
     "reopen and reload",
     "reset",

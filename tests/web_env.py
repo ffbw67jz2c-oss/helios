@@ -21,7 +21,7 @@ def launch(pw):
 
 
 def open_app(browser, width=1280, height=720, *, zone='UTC', preview=False, package=APP,
-             init=None, dpr=1):
+             init=None, dpr=1, locale='ru-RU'):
     """Supply precisely the files in the release through an intercepted test origin.
     Neither a local server nor a connection to helios.test is used."""
     package=Path(package)
@@ -35,7 +35,7 @@ def open_app(browser, width=1280, height=720, *, zone='UTC', preview=False, pack
         html=package.read_bytes()
         read={'index.html':html}.__getitem__
     page=browser.new_page(viewport={'width':width,'height':height}, device_scale_factor=dpr,
-                          timezone_id=zone, locale='ru-RU',accept_downloads=True)
+                          timezone_id=zone, locale=locale,accept_downloads=True)
     page.errors=[]
     page.actions=[]
     def route(req):

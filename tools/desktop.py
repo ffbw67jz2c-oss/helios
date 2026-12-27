@@ -17,7 +17,7 @@ def site_payload(player):
         files={'site/'+name:z.read(name) for name in z.namelist()
                 if name.endswith(('.js','.html','.css','.md','.txt'))}
     html=files['site/index.html'].decode('utf-8')
-    keep={'controls.js','model.js','events.js','settings.js'}
+    keep={'controls.js','model.js','events.js','settings.js','locales.js'}
     controls=re.sub(r'<script src="([^"]+)"></script>',
                     lambda m:m.group(0) if m.group(1) in keep else '',html)
     assert set(re.findall(r'<script src="([^"]+)">',controls))==keep

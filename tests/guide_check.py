@@ -15,17 +15,17 @@ def run(folder,shots):
         def local(route):
             txt=route.request.url
             name=urlsplit(txt).path[1:]
-            if txt.startswith(URL) and name in ('START.html','fallback.jpg','Helios-Report.html'):
+            if txt.startswith(URL) and name in ('START.html','START.en.html','fallback.jpg','Helios-Report.html'):
                 return route.fulfill(body=(folder/name).read_bytes(),content_type=mimetypes.guess_type(name)[0])
             errors.append(txt)
             route.abort()
         p.route('**/*',local)
         p.on('console',lambda msg:errors.append(msg.text) if msg.type=='error' else None)
         p.on('pageerror',lambda e:errors.append(str(e)))
-        for name in ('START.html','Helios-Report.html'):
+        for name in ('START.html','START.en.html','Helios-Report.html'):
             p.goto(URL+name)
             assert not errors,errors
-            if name=='START.html':
+            if name.startswith('START.'):
                 assert p.locator('header img').evaluate('e=>e.naturalWidth')==2560
                 links=p.locator('a[href]').evaluate_all('(links)=>links.map(e=>e.getAttribute("href"))')
                 assert 'Helios-Report.html' in links and 'Helios-Preview.html' in links

@@ -19,6 +19,77 @@
   const baseline={...defaults};
   const clock=new HelioModel.Clock();
   const post=packet=>{if(native)bridge.postMessage(packet);};
+  // UI language is independent of display settings and astronomical time.
+  const langKey=storageKey+'.lang';
+  const validLang=code=>code==='en'||code==='ru';
+  let lang=/^ru(-|$)/i.test(navigator.language)?'ru':'en';
+  if(native && validLang(qs.get('lang')))lang=qs.get('lang');
+  else if(!native){
+    try{
+      const saved=localStorage.getItem(langKey);
+      if(validLang(saved))lang=saved;
+    }catch{ /* The ordinary settings store will report storage failures. */ }
+  }
+  const text=()=>HelioCopy[lang];
+  const prop=k=>text().properties?.[k]||schema[k];
+  const stamp=d=>{
+    const pad=n=>String(n).padStart(2,'0');
+    const date=lang==='ru'?pad(d.getDate())+'.'+pad(d.getMonth()+1)+'.'+d.getFullYear()
+      :d.toLocaleDateString(text().locale,{day:'numeric',month:'short',year:'numeric'});
+    return date+'  '+[d.getHours(),d.getMinutes(),d.getSeconds()].map(pad).join(':');
+  };
+  function languageButtons(){
+    const t=text();
+    const side=document.body.classList.contains('move-left')?t.right:t.left;
+    $('side').title=side;
+    $('side').setAttribute('aria-label',side);
+    for(const code of ['ru','en'])$('lang-'+code).setAttribute('aria-pressed',String(lang===code));
+  }
+  function translate(){
+    const t=text();
+    document.documentElement.lang=lang;
+    document.title=t.title;
+    $('sky').setAttribute('aria-label',t.sky);
+    $('live').textContent=prop('now').value;
+    if(wall){
+      $('returnHint').textContent=t.returnHint;
+    }else{
+      const aria=(el,value)=>el.setAttribute('aria-label',value);
+      for(const id of ['open','panel','language','close'])aria($(id),t[id]);
+      $('open').title=t.open;
+      $('close').title=t.close+' (Esc)';
+      $('save').title=t.download;
+      document.querySelector('header h1').textContent=t.name;
+      document.querySelector('header p').textContent=t.subtitle;
+      aria(document.querySelector('nav'),t.tabs);
+      for(const tab of document.querySelectorAll('[data-tab]'))tab.textContent=t[tab.dataset.tab];
+      for(const id of ['reset','save','done','home','storageWarning'])$(id).textContent=t[id];
+      document.querySelector('#timeOptions > p').textContent=t.timeHint;
+      document.querySelector('#graphics > p').textContent=t.qualityHint;
+      $('disclosure').textContent=prop('about').value;
+      for(const k of Object.keys(rates))$(k).textContent=prop(k).value;
+      for(const [k,w] of widgets){
+        const d=prop(k);
+        w.title.textContent=d.text;
+        if(w.choices){
+          aria($('opt-'+k),d.text);
+          w.choices.forEach((b,i)=>{
+            b.textContent=k==='quality'?t.shortQuality[i]:d.items[i];
+            b.title=d.items[i];aria(b,d.items[i]);
+          });
+        }else{
+          aria(w.input,d.text);
+          if(w.output){
+            aria(w.input.previousElementSibling,t.decrease+' · '+d.text);
+            aria(w.input.nextElementSibling,t.increase+' · '+d.text);
+          }
+        }
+      }
+      languageButtons();
+    }
+    updateSpeed();
+    root.HelioEvents.language?.();
+  }
   let hasSaved=false;
   let seq=0;
   const isRate=k=>Object.hasOwn(rates,k);
@@ -52,8 +123,8 @@
   function updateSpeed(){
     for(const k of Object.keys(rates))$(k)?.setAttribute('aria-pressed',String(clock.rate===rates[k]));
     $('demo').hidden=clock.rate===1;
-    $('rate').textContent=clock.rate===86400?'Ускорение · сутки/с':'Ускорение · неделя/с';
-    $('status').textContent=clock.rate===1?'Сейчас · 1:1':$('rate').textContent;
+    $('rate').textContent=clock.rate===86400?text().fastDay:text().fastWeek;
+    $('status').textContent=clock.rate===1?text().live:$('rate').textContent;
   }
   function restore(){
     if(panel)return;
@@ -75,7 +146,15 @@
     }catch{$('storageWarning').hidden=false;}
   }
   function set(name,value,origin='ui'){
-    if(isRate(name)){
+    if(name==='lang'){
+      if(!validLang(value))return;
+      lang=value;
+      translate();
+      if(!native){
+        try{localStorage.setItem(langKey,lang);$('storageWarning').hidden=true;}
+        catch{$('storageWarning').hidden=false;}
+      }
+    }else if(isRate(name)){
       if(value===false||value===null)return;
       clock.set(rates[name],Date.now(),performance.now());
       updateSpeed();
@@ -94,7 +173,7 @@
         baseline[name]=cfg[name];
       }else apply(name,value);
     }else return;
-    if(!isRate(name))store();
+    if(!isRate(name)&&name!=='lang')store();
     if(panel)post({type:'edit',key:name,value:value??true,seq:++seq});
     root.HelioEvents.change();
   }
@@ -106,40 +185,37 @@
     if(show)$('close').focus({preventScroll:true});
     else $('open').blur();
   }
-  function button(label,action,aria){
+  function button(label,action){
     const b=document.createElement('button');
     b.type='button';b.textContent=label;b.onclick=action;
-    if(aria)b.setAttribute('aria-label',aria);
     return b;
   }
   function buildPanel(){
     $('open').hidden=false;
     $('save').hidden=!preview;
     $('done').hidden=preview;
-    $('disclosure').textContent=schema.about.value;
+    for(const code of ['ru','en'])$('lang-'+code).onclick=()=>set('lang',code);
     for(const parent of document.querySelectorAll('[data-controls]')){
       for(const k of parent.dataset.controls.split(' ')){
         const def=schema[k];
         if(def.type==='button'){
-          const b=button(def.value,()=>set(k,true));
+          const b=button('',()=>set(k,true));
           b.id=k;parent.append(b);continue;
         }
         const block=document.createElement(def.type==='checkbox'?'label':'div');
         block.className='control';
-        const title=document.createElement('span');title.textContent=def.text;block.append(title);
+        const title=document.createElement('span');block.append(title);
         if(def.type==='dropdown'){
           const strip=document.createElement('div');
           strip.id='opt-'+k;strip.className='choices';strip.setAttribute('role','group');
-          strip.setAttribute('aria-label',def.text);
           const choices=def.items.map((v,i)=>{
-            const b=button(k==='quality'?['Эко','Баланс','Высокое'][i]:v,()=>set(k,i),v);
-            b.id='choice-'+k+'-'+i;b.title=v;strip.append(b);return b;
+            const b=button('',()=>set(k,i));
+            b.id='choice-'+k+'-'+i;strip.append(b);return b;
           });
-          block.append(strip); widgets.set(k,{choices});
+          block.append(strip); widgets.set(k,{choices,title});
         }else{
           const input=document.createElement('input');
           input.id='opt-'+k;
-          input.setAttribute('aria-label',def.text);
           let output;
           if(def.type==='checkbox'){
             input.type='checkbox';block.append(input);
@@ -147,13 +223,13 @@
             input.type='range';input.min=def.min;input.max=def.max;input.step=def.step;
             output=document.createElement('output');output.htmlFor=input.id;
             const rail=document.createElement('div');rail.className='rail';
-            const less=button('−',()=>set(k,cfg[k]-def.step),'Уменьшить · '+def.text);
-            const more=button('+',()=>set(k,cfg[k]+def.step),'Увеличить · '+def.text);
+            const less=button('−',()=>set(k,cfg[k]-def.step));
+            const more=button('+',()=>set(k,cfg[k]+def.step));
             rail.append(less,input,more);
             block.append(output,rail);
           }
           input.oninput=()=>set(k,def.type==='checkbox'?input.checked:input.value);
-          widgets.set(k,{input,output});
+          widgets.set(k,{input,output,title});
         }
         sync(k);parent.append(block);
       }
@@ -171,9 +247,8 @@
     $('save').onclick=()=>root.HelioEvents.save();
     $('open').onclick=()=>switchPanel(true);
     $('side').onclick=()=>{
-      const left=document.body.classList.toggle('move-left');
-      $('side').title=left?'Перенести панель вправо':'Перенести панель влево';
-      $('side').setAttribute('aria-label',$('side').title);
+      document.body.classList.toggle('move-left');
+      languageButtons();
       if(panel)post({type:'side'});
     };
     $('done').onclick=$('close').onclick=()=>switchPanel(false);
@@ -198,18 +273,18 @@
     // The actual interactive button is in the separate Windows settings window.
     $('live').hidden=true;
     const tip=document.createElement('span');
-    tip.textContent='Возврат через настройки';
+    tip.id='returnHint';
     $('demo').append(tip);
   }
   $('live').onclick=()=>set('now',true);
-  updateSpeed();
-  root.HelioControls={cfg,clock,set,defaults,preview,wall,panel};
+  translate();
+  root.HelioControls={cfg,clock,set,defaults,preview,wall,panel,text,stamp,get lang(){return lang;}};
   root.HelioEvents.property=(k,v)=>set(k,v,'host');
   for(const [k,v] of root.HelioEvents.pending)set(k,v,'host');
   root.HelioEvents.pending.length=0;
   if(native){
     function state(){
-      post({type:'state',cfg,rate:clock.rate,epoch:clock.read(Date.now(),performance.now()),
+      post({type:'state',lang,cfg,rate:clock.rate,epoch:clock.read(Date.now(),performance.now()),
         saved:$('storageWarning').hidden,seq});
     }
     bridge.addEventListener('message',e=>{
@@ -219,9 +294,11 @@
         if(msg.type==='pause')root.livelyWallpaperPlaybackChanged({IsPaused:!!msg.value});
         if(msg.type==='query') {seq=0;state();}
         if(msg.type==='edit' && typeof msg.key==='string'){
-          seq=msg.seq;set(msg.key,msg.value,'panel');state();
+          if(Number.isSafeInteger(msg.seq))seq=msg.seq;
+          set(msg.key,msg.value,'panel');state();
         }
       }else if(panel && msg.type==='state' && msg.seq>=seq){
+        if(validLang(msg.lang) && lang!==msg.lang){lang=msg.lang;translate();}
         for(const k of fields)apply(k,msg.cfg[k]);
         clock.rate=msg.rate;clock.epoch=msg.epoch;clock.start=performance.now();
         $('storageWarning').hidden=msg.saved;
@@ -231,12 +308,13 @@
     function readClock(){
       const d=new Date(clock.read(Date.now(),performance.now()));
       if(!Number.isFinite(+d)||d.getUTCFullYear()<1900||d.getUTCFullYear()>2100){
-        $('localStamp').textContent='Вне диапазона';$('utcStamp').textContent='';return;
+        $('localStamp').textContent=text().outside;$('utcStamp').textContent='';return;
       }
-      $('localStamp').textContent=d.toLocaleString('ru-RU');
+      $('localStamp').textContent=stamp(d);
       $('utcStamp').textContent='UTC  '+d.toISOString().slice(0,19).replace('T','  ');
     }
     if(panel){
+      root.HelioEvents.language=readClock;
       readClock();setInterval(readClock,250);
       post({type:'panel'});
     }

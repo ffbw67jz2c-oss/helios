@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="scene.css">
   <script src="events.js"></script>
   <script src="settings.js"></script>
+  <script src="locales.js"></script>
 </head>
 <body>
   <main>
@@ -35,6 +36,10 @@
         <circle cx="31.6" cy="10.4" r="2.6" fill="currentColor"/>
       </svg>
       <div><h1>Гелиос</h1><p>Солнечная система</p></div>
+      <div id="language" role="group" aria-label="Язык интерфейса">
+        <button id="lang-ru" type="button" lang="ru" title="Русский" aria-label="Русский" aria-pressed="true">RU</button>
+        <button id="lang-en" type="button" lang="en" title="English" aria-label="English" aria-pressed="false">EN</button>
+      </div>
       <button id="side" type="button" aria-label="Перенести панель влево" title="Перенести панель влево"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5m6-6-6 6 6 6"/></svg></button>
       <button id="close" type="button" aria-label="Закрыть настройки" title="Закрыть (Esc)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
     </header>
