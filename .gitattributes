@@ -1,0 +1,15 @@
+* text=auto eol=lf
+*.jpg binary
+*.png binary
+*.ico binary
+*.dll binary
+*.exe binary
+*.mp4 binary
+*.zip binary
+# Keep CRLF in the published ZIP and a Git checkout.
+windows/*.ps1 -text
+windows/*.cmd -text
+tests/windows.ps1 -text
+app/vendor/*.js linguist-vendored
+app/settings.js linguist-generated
+tests/astro-*.json linguist-generated

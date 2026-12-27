@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>Гелиос • Установка в Windows 11</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--amber:#f7c883;--muted:#b9c3cf;--line:#ffffff1a}
+html{background:#080b10}
+body{margin:0 auto;width:min(1100px,100%);color:#f5f7fb;font:16px/1.6 "Segoe UI Variable","Segoe UI",system-ui,sans-serif;letter-spacing:-.006em}
+header{margin:0;display:grid;grid-template-columns:1fr 1.6fr;min-height:320px;align-items:center;padding:32px 0 32px 30px}
+header img{width:100%;mask-image:linear-gradient(to right,transparent,#000 14%,#000 93%,transparent);pointer-events:none}
+small{font-size:12px;line-height:1.4;letter-spacing:.13em;color:var(--amber);font-weight:550;text-transform:uppercase}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(54px,6.1vw,76px);font-weight:580;line-height:1.23;letter-spacing:-.055em}
+h2{font-size:27px;font-weight:560;letter-spacing:-.03em}
+h3{font-size:18px;font-weight:600;line-height:1.45}
+header p{font-size:18px;line-height:1.4;max-width:338px;margin-top:8px;color:#c5cfdb;text-wrap:balance}
+a{color:var(--amber);text-underline-offset:.2em;text-decoration-color:#fac48077}
+a:hover{text-decoration-color:var(--amber)}
+a.cta{border-radius:11px;background:var(--amber);color:#221911;padding:11px 20px;display:inline-block;font-size:15px;text-decoration:none;font-weight:600;margin-top:24px}
+a.cta:hover{background:#ffdfa8}
+a.cta svg{vertical-align:-2px;margin-left:8px}
+main,footer{margin:0 30px}
+section{padding:24px 0 30px;border-top:1px solid var(--line)}
+ol{padding:0;list-style:none;counter-reset:item}
+li{margin:21px 0;display:grid;grid-template-columns:46px 1fr;gap:12px;counter-increment:item}
+li::before{content:counter(item,decimal-leading-zero);color:var(--amber);font-weight:380;font-size:22px;line-height:1.25;font-variant-numeric:tabular-nums}
+li p,details p,.columns p{margin-top:5px;color:var(--muted);max-width:900px}
+code{font:14px/1.5 "Cascadia Mono",Consolas,monospace;color:#f1dcb8;overflow-wrap:anywhere}
+.columns{display:grid;grid-template-columns:1fr 1fr;gap:48px}
+strong{font-weight:600;color:#f4f4f5}
+summary{cursor:pointer;padding:12px 0;color:#e3e7ed;font-weight:550}
+details+details{border-top:1px solid var(--line)}
+details p{margin:0 0 17px}
+footer{padding:0 0 45px;color:#98a5b6;font-size:13px}
+footer a{color:inherit;text-decoration-color:#ffffff32}
+@media(max-width:750px){
+body{font-size:15px}
+header{display:flex;flex-direction:column-reverse;align-items:flex-start;padding:0 0 26px}
+header>div{padding:0 22px}
+header img{max-height:300px;object-fit:contain}
+main,footer{margin:0 22px}
+.columns{grid-template-columns:1fr;gap:22px}
+li{grid-template-columns:30px 1fr}
+}
+</style>
+</head>
+<body>
+<header>
+<div>
+<small>Живые обои для Windows 11</small>
+<h1>Гелиос</h1>
+<p>Солнечная система на рабочем столе. Время идёт в масштабе&nbsp;1:1.</p>
+<a class="cta" href="Helios-Preview.html">Открыть предпросмотр<svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+</div>
+<img src="fallback.jpg" alt="Восемь планет, Солнце и золотистый пояс астероидов в сцене «Гелиос»">
+</header>
+<main>
+<section>
+<h2>Установка на основной экран</h2>
+<ol>
+<li><div><h3>Запустите <code>Helios-Setup.exe</code></h3>
+<p>Распакуйте комплект. Если на основном экране уже работают другие живые обои, отключите их на этом экране. Нажмите <strong>Установить и запустить</strong>. Оставьте галочку автозапуска. Программа сохранит фон и цвета Windows. Для неё нужны Windows 11 x64 и WebView2.</p></div></li>
+<li><div><h3>Нажмите Win+D и откройте шестерёнку справа вверху</h3>
+<p>Изменения видны сразу. Стрелка переносит панель на другую сторону. Если шестерёнки не видно, щёлкните пустое место рабочего стола или откройте Гелиос через значок у часов. Для возврата к реальному времени выберите <strong>Время → Сейчас</strong>.</p></div></li>
+<li><div><h3>Управляйте обоями через значок у часов</h3>
+<p>Нажмите правой кнопкой для паузы, изменения автозапуска или выхода. Команда <strong>Отключить и убрать ярлыки…</strong> остановит обои и откроет папку версии. После выхода её можно удалить.</p></div></li>
+</ol>
+<details><summary>Совместимость и цифровая подпись</summary><p>Установщик не подписан. Если Windows блокирует запуск или в вашей сборке нет EXE, воспользуйтесь способом ниже. Защиту отключать не нужно. Интеграция с Проводником проверена в имитации Windows. Подробности приведены в <code>docs/desktop.md</code>.</p></details>
+</section>
+<section>
+<h2>Другой способ через Lively Wallpaper</h2>
+<ol>
+<li><div><h3>Сохраните прежнее оформление</h3>
+<p>Откройте <strong>Параметры Windows → Персонализация → Темы</strong>. Сохраните текущую тему и запишите название прежних живых обоев. По желанию запустите <code>windows\01-Start.cmd</code>. Он запишет значения параметров и пути к файлам. Исходные фотографии храните отдельно.</p></div></li>
+<li><div><h3>Откройте Lively Wallpaper</h3>
+<p>Если программы ещё нет, установите бесплатную версию rocksdanister из <a href="https://apps.microsoft.com/detail/9ntm2qc6qws7">Microsoft Store</a>. Выберите монитор. Для веб-обоев оставьте WebView2. После установки интернет для сцены не нужен.</p></div></li>
+<li><div><h3>Перетащите ZIP в окно Lively</h3>
+<p>Перетащите файл <strong>SolarSystem-Lively.zip</strong> прямо из этой папки в Lively. Оставьте его запакованным. Нажмите на карточку «Гелиос • Солнечная система». Чтобы увидеть обои за значками, нажмите <strong>Win+D</strong>.</p></div></li>
+<li><div><h3>Включите автозапуск и паузу в играх</h3>
+<p>Для шестерёнки в настройках Lively выберите <strong>Устройство ввода → Мышь</strong>. Чтобы сохранить изменения после перезапуска веб-обоев, включите <strong>Дисковый кэш</strong>. Для автозапуска выберите <strong>Основные → Запускать с Windows</strong>. В разделе <strong>Производительность</strong> включите паузу для полноэкранных приложений. После возобновления в режиме «Сейчас» планеты сразу займут актуальные положения.</p></div></li>
+</ol>
+</section>
+<section class="columns">
+<div><h3>Вид и движение</h3><p>Щёлкните правой кнопкой по карточке в Lively и выберите <strong>Настроить обои</strong>. Начните с высокого качества и 30 кадров/с. Включите подписи или часы по желанию. После ускоренного просмотра нажмите «Сейчас».</p></div>
+<div><h3>Тёмный режим и янтарный акцент</h3><p>После резервного копирования можно открыть <code>Helios.deskthemepack</code>. Он применяет системную тему с неподвижным фоном. Цвет можно выбрать и вручную в разделе «Цвета» Windows. Рекомендуемый оттенок — <strong>#D8953D</strong>.</p></div>
+</section>
+<section>
+<details><summary>Чем предпросмотр отличается от установки</summary><p>Файл <a href="Helios-Preview.html">Helios-Preview.html</a> запускает ту же сцену в браузере. Нажмите шестерёнку в углу или клавишу S. Настройки браузера и Lively независимы. «Сохранить кадр» создаёт PNG без подписей. Для неподвижного фона доступен <a href="fallback.jpg">JPEG размером 2560 × 1440</a>.</p></details>
+<details><summary>Как проверить нагрузку и сделать снимок</summary><p>Включите счётчик кадров в разделе «Графика». Запустите <code>windows\03-Measure.cmd</code>, нажмите Win+D и оставьте экран видимым на 40 секунд. Повторите с полноэкранным окном. <code>windows\04-Screenshot.cmd</code> делает один снимок основного экрана после подтверждения. Сначала скройте личные файлы и уведомления. Результаты остаются на компьютере в <code>%LOCALAPPDATA%\HeliosWallpaper</code>.</p></details>
+<details><summary>Как остановить обои и вернуть прежний вид</summary><p>Для самостоятельной версии нажмите правой кнопкой на значок возле часов и выберите «Выход». Если используете Lively, выберите в нём прежнюю карточку либо «Отключить обои». Верните автозапуск и системную тему, если меняли их. <code>windows\02-Rollback.cmd</code> открывает папку с записями и раздел «Темы». Восстановление выполняется вручную. После переключения фона карточку «Гелиос» можно удалить.</p></details>
+<details><summary>Откуда берутся положения планет</summary><p>Astronomy Engine 2.1.19 вычисляет координаты в момент UTC по часам компьютера. Положения рассчитаны на текущее время. Размеры и расстояния адаптированы для отображения. Поддерживаются 1900–2100 годы. Сверка 144 положений с NASA/JPL Horizons дала максимальную разницу направления 0,00598°. Текстуры и облака иллюстративны. Архив <code>Helios-Source.zip</code> содержит исходный проект и тесты.</p></details>
+</section>
+<section><h2>Проверка точности</h2><p>В <a href="Helios-Report.html">интерактивном отчёте</a> выберите одну из 18 дат и сравните положения планет с данными NASA/JPL Horizons. Там же приведены замеры нагрузки на испытательном компьютере с Linux.</p></section>
+</main>
+<footer>Подробности находятся в папке <code>docs</code>. Сведения об авторах карт и лицензиях приведены в <code>app\assets\maps\CREDITS.md</code>. Краткая инструкция доступна в <a href="README.txt">README.txt</a>.</footer>
+</body>
+</html>

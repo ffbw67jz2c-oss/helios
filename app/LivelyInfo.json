@@ -1,0 +1,14 @@
+{
+  "AppVersion": "2.2.1.0",
+  "Title": "Гелиос • Солнечная система",
+  "Thumbnail": "thumbnail.jpg",
+  "Preview": null,
+  "Desc": "Восемь планет в реальном времени. Локальные эфемериды, масштаб времени 1:1. Настройки на русском языке.",
+  "Author": "Helios",
+  "License": "См. CREDITS.md",
+  "Contact": null,
+  "Type": 1,
+  "FileName": "index.html",
+  "Arguments": "--pause-event true",
+  "IsAbsolutePath": false
+}

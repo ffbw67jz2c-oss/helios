@@ -1,0 +1,28 @@
+name: Helios CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Собрать веб-обои и проверить архивы
+        run: |
+          python3 tools/build.py --out dist
+          python3 tests/release_check.py dist
+      - name: Проверить эфемериды, время, геометрию и текстуры
+        run: node --test tests/*.test.cjs
+      - name: Проверить логику Windows на тестовых данных
+        run: |
+          pwsh -NoProfile -File native/tests/Layer.Tests.ps1
+          pwsh -NoProfile -File tests/windows.ps1

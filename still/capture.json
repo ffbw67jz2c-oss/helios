@@ -1,0 +1,23 @@
+{
+  "iso": "2026-12-27T16:42:37.012+00:00",
+  "chromium": "156.0.8078.79",
+  "canvas": [
+    2560,
+    1440
+  ],
+  "settings": {
+    "quality": 2,
+    "fps": 0,
+    "sun": 98,
+    "effects": 96,
+    "orbits": 80,
+    "labels": false,
+    "clock": false,
+    "tilt": 53,
+    "azimuth": -4,
+    "roll": -14,
+    "zoom": 108,
+    "stats": false
+  },
+  "frames": 13
+}
