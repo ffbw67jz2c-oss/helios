@@ -55,15 +55,16 @@ def check(folder):
     checksums='SHA256SUMS.txt'
     with ZipFile(folder/main) as kit:
         files=validate_archive(kit)
-        required={'README.txt','START.html','START.en.html','LICENSE.md','docs/windows.md','docs/verification.md','Helios-Report.html',
+        required={'README.txt','START.html','START.en.html','LICENSE.md','docs/windows.md','docs/verification.md','Helios-Report.html','Helios-Report.en.html',
                   source,player,english,'README.en.txt',preview,native,'fallback.jpg',checksums}
         assert required <= files
         verify_digest(kit.read(checksums),{f:kit.read(f) for f in files if f!=checksums})
         Links().check(kit.read('START.html'),files)
         Links().check(kit.read('START.en.html'),files)
-        for f in [source,player,english,preview,native,'fallback.jpg','START.html','README.txt','README.en.txt','Helios-Report.html']:
+        for f in [source,player,english,preview,native,'fallback.jpg','START.html','README.txt','README.en.txt','Helios-Report.html','Helios-Report.en.html']:
             assert kit.read(f)==(folder/f).read_bytes(),f
-        Links().check(kit.read('Helios-Report.html'),())
+        for name in ('Helios-Report.html','Helios-Report.en.html'):
+            Links().check(kit.read(name),())
         assert kit.read('README.txt').startswith(b'\xef\xbb\xbf')
         assert kit.read(native).startswith(b'MSCF')
         assert kit.read('fallback.jpg').startswith(b'\xff\xd8')
@@ -75,7 +76,9 @@ def check(folder):
         with ZipFile(BytesIO(kit.read(player))) as app, ZipFile(BytesIO(kit.read(source))) as src:
             assets=validate_archive(app)
             srcfiles=validate_archive(src)
-            assert 'Helios/README.en.md' in srcfiles
+            assert {'Helios/README.md','Helios/README.ru.md'} <= srcfiles
+            assert b'[Russian guide](README.ru.md)' in src.read('Helios/README.md')
+            assert b'[English](README.md)' in src.read('Helios/README.ru.md')
             with ZipFile(BytesIO(kit.read(english))) as en:
                 assert validate_archive(en)==assets
                 for name in assets-{'LivelyInfo.json','LivelyProperties.json'}:

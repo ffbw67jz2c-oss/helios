@@ -1,35 +1,43 @@
-# Сборка и проверка Гелиоса
+# Building and testing Helios
 
-Для полного выпуска с приложением Windows x64 запустите `python tools/build.py --desktop`. Нужны Python 3.11+, PowerShell 7.4+ и два пакета NuGet. При первом запуске сборщик загружает их и проверяет SHA-256. [Версии, кэш и автономная сборка](../native/build/README.md). Помимо версии Lively получатся `Helios-Setup.exe`, `Helios-Install.zip`, `Helios-Portable-x64.zip` и полный комплект с исходным кодом `Helios-Windows.zip`. Собственные бинарные файлы проекта без цифровой подписи.
+Run all commands from the project root.
 
-Для упаковки веб-версии отдельно нужна только стандартная библиотека Python 3.11 или новее. Все команды запускаются из корня проекта.
+## Build the full Windows release
+
+Run `python tools/build.py --desktop` to build the Windows x64 app and web packages. You need Python 3.11+, PowerShell 7.4+, and two NuGet packages. On the first run, the build downloads the packages and checks their SHA-256 digests. See [dependency versions, caching, and offline builds](../native/build/README.md).
+
+In addition to the Lively packages, this produces `Helios-Setup.exe`, `Helios-Install.zip`, `Helios-Portable-x64.zip`, and `Helios-Windows.zip`, the complete distribution including source code. The project’s executables are unsigned.
+
+## Build the web version
+
+The web build uses only the Python 3.11 or later standard library. The repository includes the images and astronomy library, so this step works offline.
 
 ```powershell
 py -3.12 tools/build.py
 ```
 
-В Linux вместо `py -3.12` используйте `python3`. Команда генерирует `app/resources.js` с исходными изображениями в формате data URI и `app/settings.js` с параметрами Lively, затем создаёт в папке `dist` готовый пакет, автономную страницу, статичную тему, исходный и переносимый архивы. Команда `python tools/build.py --player-only` пропускает внешние архивы. При сборке файлы с теми же именами заменяются. Изображения и библиотека уже включены, загрузки не нужны.
+On Linux, use `python3` in place of `py -3.12`. The build generates `app/resources.js` with the original images encoded as data URIs and `app/settings.js` with the Lively settings. It then writes the ready-to-import Lively packages, standalone HTML preview, static Windows theme, source archive, and portable distribution to `dist`. Run `python tools/build.py --player-only` to skip the outer archives. Each build replaces existing files with the same names.
 
-Во время разработки после `python tools/pack_resources.py` откройте `app/index.html?preview` через локальный тестовый сервер или собранный HTML двойным щелчком. При изменении изображений или `LivelyProperties.json` обновите встроенные данные этой же командой. Для нового импорта в Lively соберите ZIP заново. Исходный архив не содержит дублирующий файл `resources.js`.
+During development, run `python tools/pack_resources.py` and open `app/index.html?preview` through a local test server. You can also double-click the built HTML file. Run the resource command again after changing images or `LivelyProperties.json`. Rebuild the ZIP before importing the updated wallpaper into Lively. The source archive omits the generated copy of `resources.js` to avoid duplicating the images.
 
-## Проверки
+## Tests
 
-Команда `python tools/desktop.py dist/SolarSystem-Lively.zip view-test --site-only` создаёт локальные страницы проигрывателя. Для проверки обмена сообщениями выполните `python tests/native_bridge.py view-test/site --report docs/native-checks.json` с Playwright и Chromium. Логику выбора окна и паузы проверяет `pwsh -NoProfile -File native/tests/Layer.Tests.ps1`. Эти тесты используют имитацию системных служб. Подключение к Проводнику проверяется отдельно на Windows 11.
+**Player and settings panel.** Run `python tools/desktop.py dist/SolarSystem-Lively.zip view-test --site-only` to create the player’s local pages. With Playwright and Chromium installed, run `python tests/native_bridge.py view-test/site --report docs/native-checks.json` to test messaging between them. Run `pwsh -NoProfile -File native/tests/Layer.Tests.ps1` to check desktop window selection and pause logic. These tests simulate system services. Verify actual Explorer integration separately on Windows 11.
 
-Откройте в браузере `dist/Helios-Report.html`. Страница использует тот же вычислительный модуль, что и обои. Можно выбрать один из 18 моментов, увидеть расположение восьми планет и сравнить исходные координаты с данными NASA/JPL Horizons. При выборе планеты в таблице выделяется её орбита.
+**Astronomical accuracy.** Open `dist/Helios-Report.en.html` for English or `dist/Helios-Report.html` for Russian. The original 1.2.0 download includes the Russian report only. The report uses the same computation module as the wallpaper. Select any of 18 reference times to view the positions of all eight planets and compare their original coordinates with NASA/JPL Horizons. Selecting a planet in the table highlights its orbit.
 
-После сборки команда `python tests/release_check.py dist` проверяет контрольные суммы, состав вложенных архивов, пути, ссылки и побайтовое совпадение встроенных ресурсов. Нужна только стандартная библиотека Python.
+**Distribution.** After building, run `python tests/release_check.py dist` to verify checksums, nested archive contents, paths, links, and byte-for-byte matches between embedded assets and their originals. The check uses only the Python standard library.
 
-Node.js 20 или новее выполняет тесты без сторонних пакетов. В Windows PowerShell используйте полные имена файлов.
+**Node.js and Windows helpers.** Node.js 20 or later runs the tests without third-party packages. In Windows PowerShell, specify the full filenames.
 
 ```powershell
 node --test tests/astro.test.cjs tests/geometry-qa.test.cjs tests/maps.test.cjs tests/calendar.test.cjs
 powershell.exe -NoProfile -File tests/windows.ps1
 ```
 
-Вторая команда работает с тестовыми данными, без установки обоев или снимка экрана. Если локальная политика не разрешает выполнение скриптов, оставьте её без изменений. На Linux этот тест выполняется через `pwsh`.
+The second command uses test data. It neither installs a wallpaper nor takes a screenshot. If your local execution policy blocks scripts, leave the policy in place. On Linux, run this test with `pwsh`.
 
-Дополнительные браузерные проверки требуют Playwright с Chromium. Для сверки карт по пикселям нужна Pillow. Для замеров в Linux нужна psutil. При первом развёртывании этих средств разработки потребуется интернет. Тестовые моменты вводятся внутри страницы. Часовой пояс и часы ОС не изменяются.
+**Browser, textures, and performance.** The additional browser tests require Playwright and Chromium. Pixel comparisons of the texture maps use Pillow. Profiling on Linux uses psutil. Installing these developer tools for the first time requires internet access. Tests inject timestamps inside the page and leave the operating system clock and time zone unchanged.
 
 ```sh
 python -m pip install -r tests/requirements.txt
@@ -39,10 +47,20 @@ python tests/guide_check.py dist
 python tools/maps_verify.py --pixels
 ```
 
-Путь к установленному Chromium можно передать в переменной окружения `CHROMIUM`. Вместо отдельного сервера Playwright подаёт локальные файлы по тестовому адресу и блокирует посторонние запросы. Для замера на Linux выполните `python tests/profile.py --package dist/SolarSystem-Lively.zip`. Скрипт `python tests/cab_check.py dist/Helios.deskthemepack dist/fallback.jpg` требует системной библиотеки libarchive. В Windows используйте средства из папки `windows`.
+To use an installed copy of Chromium, set the `CHROMIUM` environment variable to its executable path. Playwright serves local files at a test URL and blocks external requests, so you can run the tests without a separate server.
 
-`tools/capture.py --out samples` сохраняет кадры и обновляет `still/fallback.jpg` и миниатюру по текущему UTC. Для демонстрации панели запустите `python tools/gear_demo.py dist shots`. Запуск `python tools/showcase.py --frames shots --target demo.mp4 --width 1920` требует FFmpeg с libx264 и около 1 ГБ свободного места для кадров. Запись показывает тестовые даты. В состав проигрывателя эти скрипты не входят.
+- On Linux, run `python tests/profile.py --package dist/SolarSystem-Lively.zip` to profile the player.
+- The command `python tests/cab_check.py dist/Helios.deskthemepack dist/fallback.jpg` requires the system libarchive library.
+- On Windows, use the tools in the `windows` folder.
+
+## Screenshots and demonstrations
+
+- `python tools/capture.py --out samples` captures frames and updates `still/fallback.jpg` and the thumbnail using the current UTC time.
+- Run `python tools/gear_demo.py dist shots` to record the settings panel.
+- Run `python tools/showcase.py --frames shots --target demo.mp4 --width 1920` to record the scene at test dates. You need FFmpeg with libx264 and about 1 GB of free space for frames.
+
+These scripts are development tools and are omitted from the player.
 
 ## GitHub Actions
 
-В [шаблоне CI](ci.yml) собраны команды для Ubuntu 24.04. Для автопроверки активируйте GitHub Actions в своём репозитории и скопируйте файл в `.github/workflows/ci.yml`. Проверки выполняются при обновлении `main` и в запросах на слияние. Задача получает только чтение исходников, собирает веб-версию и запускает тесты архивов, Node.js и PowerShell. Сборка на Ubuntu не проверяет поведение Проводника Windows.
+The [CI template](ci.yml) contains the commands for Ubuntu 24.04. To run the checks automatically, enable GitHub Actions in your repository and copy the file to `.github/workflows/ci.yml`. The job runs on pushes to `main` and on pull requests. It has read-only access to the source, builds the web version, and runs the archive, Node.js, and PowerShell tests. Testing on Ubuntu leaves Windows Explorer behavior unverified.

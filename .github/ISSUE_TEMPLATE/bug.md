@@ -1,24 +1,26 @@
 ---
-name: Сообщить об ошибке
-about: Помогите воспроизвести проблему со сценой, настройками или установкой
+name: Bug report
+about: Report a problem with the wallpaper, settings or installation
 title: ''
 labels: ''
 assignees: ''
 ---
 
-### Где возникла проблема
+### What happened?
 
-- Версия Гелиоса и способ запуска (установщик, переносимая версия, Lively или HTML)
-- Версия Windows, видеокарта, разрешение и масштаб экрана
-- При необходимости версия браузера или WebView2
+Describe what you expected and what you saw instead. Include any error message.
 
-### Шаги для воспроизведения
+### How can we reproduce it?
 
 1.
 2.
 
-### Ожидаемое и фактическое поведение
+If a planet appears in the wrong place, include the time mode and the exact date and time in UTC.
 
-Если проблема связана с расположением планет, укажите режим времени и дату UTC.
+### Environment
 
-<!-- Скройте на скриншотах личные файлы, уведомления, имена пользователей и адреса. -->
+- Helios version and edition (installer, portable, Lively or browser preview)
+- Windows version, graphics card, display resolution and scaling
+- Browser, WebView2 or Lively version, if applicable
+
+<!-- Hide personal files, notifications, usernames and addresses in screenshots. -->

@@ -1,47 +1,51 @@
-# Сборка программ для Windows 11 x64
+# Building the Windows 11 x64 binaries
 
-Эта папка нужна разработчику. На компьютере с готовыми обоями устанавливать Python, PowerShell 7 и средства сборки не требуется. Среда запуска — .NET Framework 4.8 или 4.8.1 и [Microsoft Edge WebView2 Evergreen Runtime](https://learn.microsoft.com/microsoft-edge/webview2/concepts/distribution) для x64. Оба компонента обычно уже есть в Windows 11.
+This directory contains developer tools. Running a prebuilt wallpaper requires only .NET Framework 4.8 or 4.8.1 and the x64 [Microsoft Edge WebView2 Evergreen Runtime](https://learn.microsoft.com/microsoft-edge/webview2/concepts/distribution). Both are usually present on Windows 11. Users of the prebuilt app can skip Python, PowerShell 7, and the build tools.
 
-Скрипт `build.py` выполняет два отдельных этапа компиляции. Внешняя сборка проекта отвечает за создание локальной страницы обоев, страницы настроек и архива с их ресурсами. Для проверки этапов по отдельности откройте терминал в корне исходного проекта `Helios`. Нужны Python 3.11+ и [PowerShell 7.4+](https://learn.microsoft.com/powershell/scripting/install/installing-powershell), доступный по имени `pwsh` или через параметр `--pwsh`. Проверенные версии — Python 3.12.14, PowerShell 7.4.19 и поставляемый с ним Roslyn 4.9.0.0.
+`build.py` compiles the player and installer in separate stages. The top-level build prepares the local wallpaper and settings pages and packages them with their assets. To run the compilation stages individually, open a terminal in the `Helios` source root.
 
-## 1. Приложение
+You need Python 3.11+ and [PowerShell 7.4+](https://learn.microsoft.com/powershell/scripting/install/installing-powershell). Make `pwsh` available on your path or pass its location with `--pwsh`. The tested toolchain used Python 3.12.14, PowerShell 7.4.19, and its bundled Roslyn 4.9.0.0.
+
+## 1. Player
 
 ```sh
 python native/build/build.py host --out dist/host
 ```
 
-Программа компилирует все файлы `native/*.cs`, кроме `Launcher.cs`, и использует `native/app.manifest` и `native/Helios.ico`. В пустой выходной папке появятся шесть файлов.
+The build compiles all `native/*.cs` files except `Launcher.cs` and uses `native/app.manifest` and `native/Helios.ico`. Starting with an empty output directory gives you six files.
 
-| Файл | Назначение |
+| File | Purpose |
 |---|---|
-| `Helios.exe` | Проигрыватель, Windows GUI x64 |
-| `Microsoft.Web.WebView2.Core.dll` | Интерфейс WebView2 для .NET Framework |
-| `Microsoft.Web.WebView2.WinForms.dll` | Компонент Windows Forms |
-| `WebView2Loader.dll` | Загрузчик x64 |
-| `WebView2-LICENSE.txt` | Неизменённая лицензия на SDK Microsoft |
-| `WebView2-NOTICE.txt` | Уведомления о сторонних компонентах SDK |
+| `Helios.exe` | Wallpaper player, Windows x64 GUI application |
+| `Microsoft.Web.WebView2.Core.dll` | WebView2 interface for .NET Framework |
+| `Microsoft.Web.WebView2.WinForms.dll` | Windows Forms control |
+| `WebView2Loader.dll` | x64 loader |
+| `WebView2-LICENSE.txt` | Original Microsoft SDK license |
+| `WebView2-NOTICE.txt` | Notices for third-party SDK components |
 
-Все шесть файлов передаются вместе. Для работы также нужны локальные страницы и ресурсы сцены из основной сборки.
+Distribute these six files together. The player also needs the local pages and scene assets produced by the top-level build.
 
-## 2. Установщик
+## 2. Installer
 
-После подготовки архива с приложением и всеми ресурсами передайте его путь через `--payload`. Например, для архива `dist/payload.zip` команда выглядит так.
+Package the player with all its resources in a ZIP and pass its path with `--payload`. This example uses `dist/payload.zip`.
 
 ```sh
 python native/build/build.py launcher --out dist/installer --payload dist/payload.zip
 ```
 
-Выходной файл — `dist/installer/Helios-Setup.exe`. Установщик собирается отдельно из `native/Launcher.cs`, использует стандартные библиотеки .NET Framework и получает ZIP без изменения байтов в ресурсе `Helios.Payload`. Скрипт проверяет целостность ZIP перед компиляцией, формат Windows GUI PE32+ для x64, наличие метаданных .NET и побайтовое совпадение вложенного архива с исходным. Сам установщик при сборке не запускается.
+The output is `dist/installer/Helios-Setup.exe`. This stage compiles `native/Launcher.cs` separately against the standard .NET Framework libraries. It embeds the original ZIP bytes as the `Helios.Payload` resource. The build checks ZIP integrity before compilation. It then verifies the Windows x64 PE32+ GUI format, the presence of .NET metadata, and a byte-for-byte match between the embedded ZIP and the input. The build never runs the installer.
 
-Используется C# 7.3, режим Release и параметр Roslyn `Deterministic`. Для побайтового повторения нужны одинаковые исходные файлы, ресурсы, версия Roslyn и идентичный ZIP с тем же порядком файлов, сжатием и временными метками. Сценарий не подписывает приложения цифровой подписью. Проверяйте происхождение файлов и соблюдайте системную политику безопасности.
+The compiler uses C# 7.3, Release optimization, and the Roslyn `Deterministic` option. Reproducing the binaries byte for byte requires identical source files and resources, the same Roslyn version, and an identical ZIP, including file order, compression, and timestamps. The build produces unsigned executables. Verify their provenance and follow your system’s security policy.
 
-## Зависимости и кэш
+## Dependencies and cache
 
-При первой сборке Python загружает пакеты через [NuGet API](https://api.nuget.org/v3/index.json). Путь по умолчанию — `~/.cache/helios/nuget`. Можно указать `--cache`, либо задать переменные окружения `HELIOS_NUGET_CACHE` для кэша и `HELIOS_PWSH` для пути к исполняемому файлу PowerShell. Для автономной сборки заранее сохраните в указанной папке следующие два файла с именами в нижнем регистре. Контрольные суммы проверяются при каждой сборке.
+On the first build, Python downloads the packages through the [NuGet API](https://api.nuget.org/v3/index.json). The default cache is `~/.cache/helios/nuget`. Use `--cache` or set `HELIOS_NUGET_CACHE` to change the cache directory. Set `HELIOS_PWSH` to specify the PowerShell executable.
 
-| Пакет NuGet | SHA-256 |
+For an offline build, place both of the following files in the cache ahead of time. Keep their filenames lowercase. The build checks the SHA-256 digest of each package every time it uses it.
+
+| NuGet package | SHA-256 |
 |---|---|
 | [microsoft.netframework.referenceassemblies.net48.1.0.3.nupkg](https://www.nuget.org/packages/Microsoft.NETFramework.ReferenceAssemblies.net48/1.0.3) | `8a7e348538e7eb91351696911689f49e3d4f63f8bab517432bbe159b8b1104a2` |
 | [microsoft.web.webview2.1.0.4443.33.nupkg](https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.4443.33) | `a570cb0767db31c525040c4f889aa32cedbd71ff92d5fc2e0e98b85f9530d44b` |
 
-Справочные сборки .NET Framework нужны только для компиляции. Из WebView2 SDK распространяются две управляемые библиотеки из `lib/net462`, загрузчик из `runtimes/win-x64/native` и сопроводительные тексты. Среда WebView2 Runtime в архив не входит. Тексты Microsoft скопированы из `LICENSE.txt` и `NOTICE.txt` без изменения содержания. Для запуска используйте загрузчик той же архитектуры, что и приложение. [Документация Microsoft о загрузке WebView2](https://learn.microsoft.com/dotnet/api/microsoft.web.webview2.core.corewebview2environment.setloaderdllfolderpath).
+The .NET Framework reference assemblies are compile-time dependencies only. The distribution includes the two managed libraries from `lib/net462` in the WebView2 SDK, the loader from `runtimes/win-x64/native`, and the accompanying license and notices. Install the WebView2 Runtime separately if needed. The build copies Microsoft’s `LICENSE.txt` and `NOTICE.txt` verbatim. The loader architecture must match the application architecture. See [Microsoft’s WebView2 loader documentation](https://learn.microsoft.com/dotnet/api/microsoft.web.webview2.core.corewebview2environment.setloaderdllfolderpath).

@@ -102,13 +102,13 @@ synchronization. The supported years are 1900 through 2100 inclusive.
 
 Helios preserves the direction from the Sun to each planet. It shortens
 distances and enlarges the bodies for visibility. Textures, clouds, plasma,
-dust and asteroids are artistic effects. Helios-Report.html compares the
+dust and asteroids are artistic effects. Helios-Report.en.html compares the
 model with NASA/JPL Horizons at 18 test dates.
 
 OPTIONAL TOOLS AND FILES
 
-The PowerShell helpers, technical documentation and numerical report
-are in Russian. You can install and use Helios without running any helper.
+The optional PowerShell tools use Russian prompts. You can install and
+use Helios without running these tools.
 
   windows\01-Start.cmd       Records selected Windows and Lively settings
                              and helps locate the original Lively ZIP.

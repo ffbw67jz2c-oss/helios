@@ -20,6 +20,7 @@ portable='Helios-Windows.zip'
 theme='Helios.deskthemepack'
 preview='Helios-Preview.html'
 report='Helios-Report.html'
+english_report='Helios-Report.en.html'
 
 
 def content(value):
@@ -58,8 +59,9 @@ def standalone():
     return page
 
 
-def report_page():
-    html=(root/'guide'/'Report.in.html').read_text(encoding='utf-8')
+def report_page(*,english=False):
+    template='Report.en.in.html' if english else 'Report.in.html'
+    html=(root/'guide'/template).read_text(encoding='utf-8')
     panels={
         'reference':root/'tests'/'astro-horizons.json',
         'schema':app/'LivelyProperties.json',
@@ -67,6 +69,9 @@ def report_page():
         'browser':docs/'browser-tests.json',
     }
     data={name:json.loads(path.read_text(encoding='utf-8')) for name,path in panels.items()}
+    if not english:
+        labels=json.loads((docs/'browser-tests.ru.json').read_text(encoding='utf-8'))
+        data['browser']['groups']=[labels.get(group,group) for group in data['browser']['groups']]
     for key,path in [('ENGINE','vendor/astronomy.browser.min.js'),('ASTRO','astro.js'),('MODEL','model.js')]:
         js=(app/path).read_text(encoding='utf-8')
         assert '</script' not in js.lower()
@@ -111,7 +116,7 @@ def source_paths():
     for path in sorted(root.rglob('*')):
         if not path.is_file():continue
         rel=path.relative_to(root)
-        if rel.parts[0] not in {'app','docs','tools','windows','native','tests','still','guide','README.md','README.en.md','LICENSE.md','CHANGELOG.md'}:continue
+        if rel.parts[0] not in {'app','docs','tools','windows','native','tests','still','guide','README.md','README.ru.md','LICENSE.md','CHANGELOG.md'}:continue
         if '__pycache__' in rel.parts or rel.name.startswith('.') or rel.as_posix()=='app/resources.js':continue
         yield rel.as_posix(),path
 
@@ -123,7 +128,8 @@ def readme(name):
 def build_distribution(out,desktop=False):
     archive(out/source,{'Helios/'+name:path for name,path in source_paths()})
     (out/report).write_bytes(report_page().encode('utf-8'))
-    bundle={n:out/n for n in (runtime,english_runtime,preview,report,theme,source,'fallback.jpg')}
+    (out/english_report).write_bytes(report_page(english=True).encode('utf-8'))
+    bundle={n:out/n for n in (runtime,english_runtime,preview,report,english_report,theme,source,'fallback.jpg')}
     bundle['START.html']=root/'guide'/'START.html'
     bundle['START.en.html']=root/'guide'/'START.en.html'
     for name in ('README.txt','README.en.txt'):bundle[name]=readme(name)
@@ -138,7 +144,6 @@ def build_distribution(out,desktop=False):
     # Standalone credit sheet travels with exported PNG, JPEG and MP4 files.
     attribution=(maps/'CREDITS.md').read_text(encoding='utf-8')
     attribution=attribution.replace('](CC-BY-3.0.txt)','](https://creativecommons.org/licenses/by/3.0/legalcode)')
-    attribution=attribution.replace('включён в эту папку','доступен по ссылке и в архиве обоев')
     (out/'CREDITS.md').write_bytes(attribution.encode('utf-8'))
     if desktop:
         setup={n:out/n for n in ('Helios-Setup.exe','WebView2-LICENSE.txt','WebView2-NOTICE.txt')}

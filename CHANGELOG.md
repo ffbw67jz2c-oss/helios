@@ -1,22 +1,22 @@
-# История изменений
+# Changelog
 
-## 1.2.0
+## [1.2.0](https://github.com/ffbw67jz2c-oss/helios/releases/tag/v1.2.0)
 
-- Добавлен английский язык. Кнопки RU и EN переключают интерфейс, подписи планет, часы и сообщения на экране без перезапуска.
-- Установщик, панель настроек и меню значка Windows используют общий выбор языка. По умолчанию интерфейс русский на системах с русским языком и английский на остальных.
-- Появились пакет с английской карточкой Lively и английские инструкции для установки и удаления.
-- Добавлены проверки смены языка во время ускоренного просмотра и после перезапуска. Перевод не меняет астрономические координаты.
+- Switch between English and Russian without restarting Helios. The **EN** and **RU** buttons update controls, planet labels, the clock and on-screen messages immediately.
+- The Windows installer, desktop panel and tray menu share your language preference. Helios starts in Russian on Russian-language systems and in English elsewhere.
+- Added an English library card for Lively and English installation and removal guides.
+- Added tests for switching languages during accelerated playback and after restarting. The checks confirm that changing the language leaves planetary coordinates intact.
 
 ## 1.1.0
 
-- Добавлены самостоятельный проигрыватель для Windows 11 x64, установщик и переносимая сборка.
-- Полупрозрачная шестерёнка открывает настройки прямо на рабочем столе. В панели три раздела — «Вид», «Время» и «Графика». Изменения применяются сразу.
-- Значок в области уведомлений управляет паузой, запуском при входе и отключением обоев.
-- В сборках для Lively и автономного HTML появилась та же панель. Параметры оформления сохраняются при доступном локальном хранилище.
-- Расширены проверки перезапуска, смены настроек, паузы и восстановления сцены.
+- Added the standalone Windows 11 x64 app, installer and portable edition.
+- Added a translucent gear on the desktop. The **View**, **Time** and **Graphics** panels apply changes immediately.
+- Added a tray menu for pausing the wallpaper, managing startup and exiting Helios.
+- Brought the same controls to Lively and the standalone HTML preview. They save display preferences when local storage is available.
+- Expanded tests for restarts, settings changes, pause and resume.
 
-## Первая веб-версия
+## First web release
 
-- Добавлены восемь планет, освещение, атмосферы, кольца Сатурна, солнечная плазма и пояс астероидов.
-- Реализованы режим «Сейчас», два ускоренных режима и локальный расчёт по системному времени.
-- Добавлены контрольные данные NASA/JPL Horizons, интерактивный отчёт и пакет Lively.
+- Introduced eight planets with lighting and atmospheres, Saturn’s rings, solar plasma and an asteroid belt.
+- Added real-time playback, two faster time scales and offline calculations based on the system clock.
+- Included reference data from NASA/JPL Horizons, an interactive report and a Lively package.

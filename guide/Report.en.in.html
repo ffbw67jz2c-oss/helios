@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Helios • Ephemeris verification</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--amber:#f7c883;--muted:#a6b0bd;--line:#ffffff1a;--blue:#88c2e5}
+html{background:#090c11}
+body{margin:0 auto;width:min(1140px,100%);color:#e9edf3;font:16px/1.53 "Segoe UI Variable","Segoe UI",system-ui,sans-serif;letter-spacing:-.006em;padding:38px 28px 56px;font-variant-numeric:tabular-nums}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(34px,4.2vw,53px);line-height:1.13;font-weight:555;letter-spacing:-.046em}
+h2{font-size:26px;line-height:1.28;font-weight:560;letter-spacing:-.028em}
+p,li{color:#bdc6d1;max-width:890px}
+p{margin-top:12px}
+a{color:var(--amber);text-underline-offset:.19em;text-decoration-color:#fac48070}
+a:hover{text-decoration-color:var(--amber)}
+small{font-size:12px;text-transform:uppercase;letter-spacing:.13em;color:var(--amber)}
+header{display:grid;grid-template-columns:1.32fr 1fr;gap:26px;align-items:center;margin-bottom:32px}
+header .name{display:flex;align-items:center;gap:10px;margin-bottom:20px}
+header .name::before{content:"";height:12px;width:12px;border-radius:50%;background:#ffcb77;box-shadow:0 0 16px #f09736a6}
+#diagram{display:block;width:100%;height:auto;overflow:visible}
+figure{margin:0}
+figcaption{font-size:13px;color:var(--muted);text-align:center}
+section{padding:25px 0 30px;border-top:1px solid var(--line)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+select,button{font:inherit;font-size:14px;line-height:1.5;border:1px solid #ffffff27;background:#131821;color:#e3e7ed;border-radius:9px;padding:8px 13px;cursor:pointer}
+button:hover,select:hover{border-color:var(--amber)}
+button[aria-pressed=true]{color:var(--amber);border-color:#e1b06b75;background:#251f18}
+:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+#examples{display:flex;flex-wrap:wrap;gap:8px;margin:17px 0 20px}
+#examples span{align-self:center;font-size:13px;color:var(--muted);margin-left:auto}
+#examples button{font-size:13px;padding:7px 12px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);margin:18px 0 0;gap:22px}
+.stats div{border-top:1px solid var(--line);padding-top:16px}
+.stats span{font-size:13px;color:var(--muted);display:block}
+.stats strong{display:block;font-size:clamp(22px,2.45vw,31px);color:var(--amber);font-weight:500;letter-spacing:-.024em}
+table{width:100%;border-spacing:0;border-collapse:collapse;white-space:nowrap;font-size:15px}
+th,td{text-align:right;font-weight:400;padding:10px 12px;border-bottom:1px solid var(--line)}
+thead th{font-size:13px;color:#aab5c2}
+tbody tr:last-child>*{border-bottom:0}
+tbody tr:hover{background:#ffffff06}
+th:first-child{text-align:left;padding-left:1px}
+th:last-child,td:last-child{padding-right:1px}
+.scroll{overflow-x:auto;max-width:100%;margin-top:16px}
+#positions{min-width:708px}
+#positions tr[data-current]{background:linear-gradient(90deg,#ffcd7912,transparent)}
+.planet{display:flex;align-items:center;gap:11px;background:none;border:0;padding:1px 5px 1px 1px;font-size:15px;min-width:114px;text-align:left}
+.planet i{border-radius:50%;width:13px;height:13px;box-shadow:inset -3px -3px 4px #0006}
+td.compare{position:relative;width:28%;z-index:0;color:#ffdea4}
+td.compare::before{position:absolute;content:"";left:9px;width:calc((100% - 18px) * var(--ratio));bottom:7px;top:7px;z-index:-1;background:linear-gradient(90deg,#d59a4c22,#d59a4c46);border-right:1px solid #dea764a3}
+.note,footer{font-size:14px;color:var(--muted)}
+#focus{margin:14px 0 0;color:var(--blue);min-height:1.55em}
+#machine{background:#121820;padding:22px 24px;border:1px solid var(--line);border-radius:15px;margin-top:8px;margin-bottom:28px}
+#machine h2{color:#f3f5f9}
+#machine table{min-width:660px}
+details{border-top:1px solid var(--line);padding:2px 0}
+summary{font-size:17px;padding:15px 0;font-weight:510;cursor:pointer}
+details ol,details ul{margin:4px 0 21px;padding-left:22px;font-size:15px}
+details p{margin:2px 0 14px;font-size:15px}
+li{margin:7px 0}
+code{font:14px/1.45 "Cascadia Mono",monospace;color:#f5d399;overflow-wrap:anywhere}
+footer{padding-top:18px;border-top:1px solid var(--line)}
+@media(max-width:850px){
+  header{grid-template-columns:1fr;gap:20px}
+  figure{width:min(440px,100%);margin:0 auto}
+  .stats{gap:12px}
+  #examples span{width:100%}
+}
+@media(max-width:560px){
+  body{padding:24px 17px 30px;font-size:15px}
+  .stats{grid-template-columns:1fr;gap:9px}
+  .stats div{padding-top:8px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .stats strong{font-size:clamp(18px,6vw,22px)}
+  #machine{padding:15px}
+  #epoch{width:100%}
+}
+@media print{
+  :root{color-scheme:light}
+  html,body,#machine,td.compare,th,td,header,p,li,button,select,.stats strong,.stats span,small,figcaption,.note,footer,#focus{background:white!important;color:#111!important}
+  figure{display:none}header{display:block}section{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header>
+<div>
+<div class="name"><small>Helios &nbsp; / &nbsp; Ephemeris verification</small></div>
+<h1>Planetary positions<br>compared with JPL</h1>
+<p>This report uses the same calculations as the wallpaper. Choose a date to compare planetary positions and velocities with saved results from NASA/JPL Horizons. The entire report works offline.</p>
+<div class="stats">
+<div><span>Positions checked</span><strong id="total">…</strong></div>
+<div><span>Peak angular error</span><strong id="ang">…</strong></div>
+<div><span>Peak distance error</span><strong id="radial">…</strong></div>
+</div>
+</div>
+<figure>
+<svg id="diagram" viewBox="0 0 600 354" role="img" aria-label="Projected orbits and planetary positions on the selected date"></svg>
+<figcaption id="diagramDate"></figcaption>
+</figure>
+</header>
+<noscript>Enable JavaScript in your browser or open the written report in docs/verification.md.</noscript>
+<section>
+<div class="row"><h2>Reference date</h2><select id="epoch" aria-label="Date and time in UTC"></select></div>
+<div id="examples">
+<button data-iso="2026-12-27T16:00:00Z">December 27, 2026</button>
+<button data-iso="2027-01-27T16:00:00Z">One month later</button>
+<button data-iso="2027-04-27T16:00:00Z">Four months later</button>
+<span>All differences are shown as absolute values</span>
+</div>
+<div class="scroll">
+<table id="positions"><thead><tr><th>Planet</th><th>Direction (″)</th><th>Distance (%)</th><th>Position (km)</th><th>Velocity (m/s)</th></tr></thead><tbody></tbody></table>
+</div>
+<p id="focus" aria-live="polite"></p>
+<p class="note">Select a planet to highlight it in the diagram. Each gold bar shows its angular error as a fraction of the largest error across all 144 measurements. The diagram uses the wallpaper’s camera angle and adjusts sizes and distances for visibility. The table compares the original coordinates before scaling.</p>
+</section>
+<section>
+<h2>How to read the results</h2>
+<p>Direction is the angle between the two position vectors as seen from the center of the Sun. One degree equals 3,600 arcseconds. Distance compares the lengths of the two vectors. Position and velocity give the magnitudes of the differences between the corresponding vectors. At Neptune’s distance, a few arcseconds can represent hundreds of thousands of kilometers.</p>
+<p>The maximum errors above cover 18 test dates from 1900 to 2100. Errors may be larger between those dates. In real time, Helios reads the computer’s clock to update the planet positions once per second. Use specialized ephemerides for navigation or precision observation planning.</p>
+</section>
+<section id="machine">
+<h2>Performance on the Linux test system</h2>
+<p>Chromium rendered a 2560 × 1440 window in software using SwiftShader on four virtual CPU cores. These results apply to that system. Windows 11 and hardware GPU acceleration were unavailable.</p>
+<div class="scroll">
+<table><thead><tr><th>Quality / fps limit</th><th>Render size</th><th>FPS</th><th>CPU cores</th><th>Memory (MiB)</th><th>Duration (s)</th></tr></thead><tbody id="profile"></tbody></table>
+</div>
+<p class="note">CPU usage is the average number of logical cores in use. Memory is the average proportional set size (PSS) across all child processes in the test. To measure performance on your Windows PC, run <code>windows\03-Measure.cmd</code> from the full package.</p>
+</section>
+<details><summary>Data sources and reference frame</summary>
+<p>The bundled <a href="https://github.com/cosinekitty/astronomy/tree/v2.1.19">Astronomy Engine 2.1.19</a> library uses truncated VSOP87 series. The rotation axes were checked against NAIF SPICE and ERFA. The <a href="https://ssd-api.jpl.nasa.gov/doc/horizons.html">NASA/JPL Horizons</a> data describe the center of each planet relative to the center of the Sun (<code>500@10</code>) in the J2000 ecliptic plane, using the ICRF reference frame. The geometric coordinates exclude light-time and aberration corrections. Positions are in astronomical units (AU) and velocities in AU per day.</p>
+<p>Before 1962, Helios treats Universal Time as UT1. From 1972 onward, it uses a leap-second table to convert UTC to Terrestrial Time (TT). For future dates, the model assumes the last known TAI − UTC offset. Earth’s rotation uses the approximation UT1 ≈ UTC. See <code>docs/astronomy.md</code> and <code>tests/astro-horizons.json</code> for the formulas, ephemeris identifiers and reference vectors.</p>
+</details>
+<details><summary id="tested">Chromium tests</summary><ol id="groups"></ol></details>
+<details><summary>Tools and test coverage</summary>
+<p>The scene uses JavaScript and GLSL ES 3.00 with WebGL 2. C++17 and zlib generated the star and plasma fields. Numerical checks used Node.js, Python, SpiceyPy and ERFA. Playwright ran the browser tests, and psutil measured resource usage. PowerShell and PSScriptAnalyzer ran against test data. Libarchive checked the contents of the static theme. FFmpeg recorded the scene for the video.</p>
+<p>Testing has yet to cover installation on a Windows desktop, compatibility with specific Windows builds, desktop controls, full-screen games and hardware acceleration. See <code>docs/verification.md</code> for the full list of tools and results.</p>
+</details>
+<footer>Helios &nbsp; · &nbsp; December 27, 2026 &nbsp; · &nbsp; This report uses test dates. It leaves the system clock and wallpaper settings unchanged.</footer>
+<script>/*[ENGINE]*/</script>
+<script>/*[ASTRO]*/</script>
+<script>/*[MODEL]*/</script>
+<script>
+'use strict';
+const data=/*[DATA]*/;
+const $=id=>document.getElementById(id);
+const m=HelioModel;
+const norm=v=>Math.hypot(...v);
+const difference=(a,b)=>norm(a.map((x,i)=>x-b[i]));
+const AU=149597870.7;
+const num=(n,k)=>Number(n).toLocaleString('en-US',{minimumFractionDigits:k,maximumFractionDigits:k});
+const day=new Intl.DateTimeFormat('en-US',{timeZone:'UTC',month:'short',day:'numeric',year:'numeric'});
+const stamp=iso=>day.format(new Date(iso))+'   '+iso.slice(11,19)+' UTC';
+const cfg=Object.fromEntries(Object.entries(data.schema).map(([k,v])=>[k,v.value]));
+const colors=['#bea58e','#f3d288','#74b3eb','#dd7250','#d3ac83','#e2c99c','#7bd8e7','#658ce6'];
+const epochs=Object.keys(data.reference.data);
+const rows={};
+let maxAngle=0,maxRadial=0,selected=2;
+for(const iso of epochs){
+  const option=new Option(stamp(iso),iso);
+  $('epoch').add(option);
+  const input=HelioAstro.sample(Date.parse(iso));
+  const result=input.map(body=>{
+    const ref=data.reference.data[iso][body.name];
+    const p=ref.slice(0,3),v=ref.slice(3);
+    const angle=Math.atan2(norm(m.cross(p,body.p)),m.dot(p,body.p))*648000/Math.PI;
+    const radial=Math.abs(norm(body.p)/norm(p)-1)*100;
+    maxAngle=Math.max(maxAngle,angle);
+    maxRadial=Math.max(maxRadial,radial);
+    return {angle,radial,km:difference(p,body.p)*AU,speed:difference(v,body.v)*AU*1000/86400};
+  });
+  rows[iso]={input,result};
+}
+$('total').textContent=String(epochs.length*8);
+$('ang').textContent=num(maxAngle,3)+'″';
+$('radial').textContent=num(maxRadial,6)+'%';
+function svg(tag,attrs,parent=$('diagram')){
+  const e=document.createElementNS('http://www.w3.org/2000/svg',tag);
+  for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);
+  parent.append(e);return e;
+}
+function plot(bodies){
+  const view=m.layout(bodies,cfg,2560,1440);
+  const svgRoot=$('diagram');
+  svgRoot.replaceChildren();
+  const scale=view.scale*600/2560;
+  const point=([x,y])=>[300+x*scale,177-y*scale];
+  const defs=svg('defs',{});
+  const sun=svg('radialGradient',{id:'corona'},defs);
+  for (const [offset,alpha] of [['0%','.65'],['45%','.16'],['100%','0']])
+    svg('stop',{offset,'stop-color':'#ee842c','stop-opacity':alpha},sun);
+  svg('circle',{cx:300,cy:177,r:78,fill:'url(#corona)'});
+  for (let i=0;i<8;i++){
+    const d=m.orbit(bodies[i],i,140).map(p=>point(view.cam.apply(m.display(p))).map(x=>x.toFixed(2)).join(',')).join('L');
+    svg('path',{d:'M'+d+'Z',fill:'none',stroke:'#555d68','stroke-width':.85,'data-track':i});
+  }
+  svg('circle',{cx:300,cy:177,r:scale*view.sun,fill:'#edad54',stroke:'#ffda96','stroke-width':2});
+  for(const body of view.planets){
+    const [cx,cy]=point(body.center);
+    const r=body.size*scale;
+    const g=svg('g',{'data-body':body.id,transform:'translate('+cx+' '+cy+')'});
+    svg('circle',{r:r+6,fill:'none',stroke:'#f8d7a2','stroke-width':1.5,visibility:'hidden',class:'selected'},g);
+    svg('circle',{r,fill:colors[body.id],stroke:'#14191e','stroke-width':1.5},g);
+    if(body.id===5){
+      const theta=Math.atan2(-body.pole[0],-body.pole[1])*180/Math.PI;
+      svg('ellipse',{rx:r*2.15,ry:Math.max(.5,r*2.15*Math.abs(body.pole[2])),fill:'none',stroke:colors[5],'stroke-width':2.8,transform:'rotate('+theta+')'},g);
+    }
+    const title=svg('title',{},g);
+    title.textContent=bodies[body.id].name;
+  }
+}
+function selectBody(i){
+  selected=i;
+  const iso=$('epoch').value,actual=rows[iso].input[i];
+  for(const e of document.querySelectorAll('[data-body] .selected')){
+    e.setAttribute('visibility',+e.parentNode.dataset.body===i?'visible':'hidden');
+  }
+  for(const e of document.querySelectorAll('[data-track]'))e.setAttribute('stroke',+e.dataset.track===i?colors[i]:'#474f5b');
+  for(const e of document.querySelectorAll('#positions tbody tr')){
+    e.toggleAttribute('data-current',e.rowIndex===i+1);
+    e.querySelector('button').setAttribute('aria-pressed',String(e.rowIndex===i+1));
+  }
+  $('focus').textContent=actual.name+'   ·   '+num(norm(actual.p),5)+' AU from the Sun   ·   '+num(norm(actual.v)*AU/86400,3)+' km/s   ·   JPL reference '+data.reference.targetSources[actual.name];
+}
+function show(iso){
+  $('epoch').value=iso;
+  for(const b of document.querySelectorAll('[data-iso]'))b.setAttribute('aria-pressed',String(b.dataset.iso===iso));
+  const {input,result}=rows[iso];
+  $('diagramDate').textContent='Wallpaper view   ·   '+stamp(iso);
+  plot(input);
+  const table=document.querySelector('#positions tbody');
+  table.replaceChildren();
+  result.forEach(({angle,radial,km,speed},i)=>{
+    const row=table.insertRow();
+    const name=document.createElement('th');
+    name.scope='row';
+    const button=document.createElement('button');
+    button.className='planet';
+    const dot=document.createElement('i');
+    dot.style.backgroundColor=colors[i];
+    button.append(dot,input[i].name);
+    button.onclick=()=>selectBody(i);
+    name.append(button);row.append(name);
+    const bar=row.insertCell();
+    bar.textContent=num(angle,3);
+    bar.className='compare';
+    bar.style.setProperty('--ratio',angle/maxAngle);
+    row.insertCell().textContent=num(radial,6);
+    row.insertCell().textContent=num(km,0);
+    row.insertCell().textContent=num(speed,3);
+  });
+  selectBody(selected);
+}
+$('epoch').onchange=e=>show(e.target.value);
+for(const b of document.querySelectorAll('[data-iso]'))b.onclick=()=>show(b.dataset.iso);
+show('2026-12-27T16:00:00Z');
+const modes={quality2_30:'High / 30',quality2_60:'High / 60',quality1_30:'Balanced / 30',quality0_30:'Eco / 30',paused:'Paused'};
+for(const [key,name] of Object.entries(modes)){
+  const r=data.profile[key],row=$('profile').insertRow();
+  const title=document.createElement('th');
+  title.textContent=name;title.scope='row';row.append(title);
+  for(const cell of [r.pixel_width+' × '+r.pixel_height,num(r.frame_rate,2),num(r.avg_percent_of_one_core/100,2),num(r.mean_pss_MiB,1),num(r.interval_seconds,2)])row.insertCell().textContent=cell;
+}
+$('tested').textContent='Tests in Chromium '+data.browser.chromium+'   ·   '+data.browser.groups.length+' test groups';
+for(const description of data.browser.groups){
+  const item=document.createElement('li');
+  item.textContent=description;
+  $('groups').append(item);
+}
+</script>
+</body>
+</html>

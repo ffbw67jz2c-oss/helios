@@ -70,7 +70,7 @@ def test_language(browser,package,preview):
         wait(p,'!Helio.snapshot().outside')
         assert_ok(p)
         p.close()
-    ok('RU и EN, автоматический язык, переключение без сдвига координат, сохранение выбора и сообщения о датах')
+    ok('Helios detects the language, switches between English and Russian without moving the planets, remembers the selection and translates date warnings.')
 
 
 def test_gear(browser,package):
@@ -105,7 +105,7 @@ def test_gear(browser,package):
     p.locator('#close').click()
     assert_ok(p)
     p.close()
-    ok('Шестерёнка, перенос панели, мгновенные изменения, сохранение при повторе свойств Lively и сброс')
+    ok('The gear opens the settings panel. The panel can switch sides, edits apply immediately and persist when Lively replays its settings, and reset restores the defaults.')
 
 
 def test_clock(browser,package):
@@ -114,13 +114,13 @@ def test_clock(browser,package):
     assert p.locator('#open').is_visible() and p.locator('#panel').is_hidden()
     assert all('.test/' not in path and 'http:' not in path for path in p.actions)
     first=current(p,BASE)
-    ok("Первый запуск без адреса, геолокации и сети")
+    ok("The first launch works without an address, geolocation or a network connection.")
     for date in ['2026-12-28','2027-01-27','2027-04-27','2027-06-27',
                  '2027-12-27','2028-02-29','2028-03-01']:
         assert first!=current(p,date+'T16:00:00Z')
-    ok("Сутки, месяц, четыре и шесть месяцев, год, високосный февраль")
+    ok("Planetary positions update after one day, one month, four months, six months and a year, including across leap day.")
     assert current(p,BASE)==first
-    ok("Перевод входного времени назад")
+    ok("The model recalculates positions when the input clock moves backward.")
     for suspend,resume in [('{"IsPaused":true}',{'IsPaused':False}),({'IsPaused':True},'{"IsPaused":false}')]:
         p.evaluate('payload=>livelyWallpaperPlaybackChanged(payload)',suspend)
         assert snapshot(p)['blocked']
@@ -132,7 +132,7 @@ def test_clock(browser,package):
         wait(p,'Helio.snapshot().frames>'+str(before))
         assert snapshot(p)['epoch']==millis("2032-11-18T21:37:40Z")
         current(p,BASE)
-    ok("Пауза и возобновление Lively через объект и строку JSON")
+    ok("Lively can pause and resume playback using either an object or a JSON string.")
     p.evaluate('''() => {
       Object.defineProperty(document,'hidden',{value:true,configurable:true});
       document.dispatchEvent(new Event('visibilitychange'));
@@ -144,7 +144,7 @@ def test_clock(browser,package):
     p.evaluate("delete document.hidden;document.dispatchEvent(new Event('visibilitychange'))")
     wait(p,'Helio.snapshot().frames>'+str(before))
     assert snapshot(p)['epoch']==millis("2039-10-18T21:37:40Z")
-    ok("Скрытие окна и возобновление после долгого интервала")
+    ok("The scene catches up to the current time after the window has been hidden for a long interval.")
     for iso in ['1899-12-31T23:59:59Z','2101-01-01T00:00:00Z']:
         p.evaluate('(ms)=>window.testUTC=ms',millis(iso))
         wait(p,'Helio.snapshot().outside && document.querySelector("#sky").hidden')
@@ -152,7 +152,7 @@ def test_clock(browser,package):
         assert snapshot(p)['epoch'] is None
         current(p,BASE)
         assert p.locator('#notice').is_hidden() and p.locator('canvas').is_visible()
-    ok("Выход за обе границы эфемерид, скрытие устаревшей сцены и восстановление")
+    ok("Dates outside either end of the ephemeris range hide the outdated scene. A valid date restores it.")
     set_properties(p,week=True)
     wait(p,'Helio.snapshot().epoch>window.testUTC+20000000 && !document.querySelector("#demo").hidden')
     assert snapshot(p)['rate']==604800
@@ -161,7 +161,7 @@ def test_clock(browser,package):
     set_properties(p,now=True)
     assert current(p,BASE)==first
     assert p.locator('#demo').is_hidden()
-    ok("Неделя/с, сутки/с, видимый момент моделирования, точный возврат в «Сейчас»")
+    ok("Fast forward shows the simulated time at one week or one day per second. Choosing Now restores the exact real-time positions.")
     set_properties(p,clock=True,labels=True)
     wait(p,'document.querySelector("#hours").textContent==="16:00:00"')
     assert len(p.locator('#names span:visible').all())==8
@@ -170,7 +170,7 @@ def test_clock(browser,package):
         set_properties(p,quality=q,fps=1,stats=True)
         wait(p,f"Helio.snapshot().width==={round(1024*fraction)}")
     assert '1024' in p.locator('#meter').inner_text()
-    ok("Русские подписи и часы, 3 уровня графики и показатель кадров")
+    ok("Russian labels, the clock, all three graphics presets and the frame rate display work.")
     for w,h in [(1920,1080),(1024,768),(1280,540),(480,854),(2560,1440)]:
         p.set_viewport_size({'width':w,'height':h})
         wait(p,f"Helio.snapshot().width==={w} && Helio.snapshot().height==={h}")
@@ -181,7 +181,7 @@ def test_clock(browser,package):
             assert (abs(y)+planet['size'])*state['scale'] < h*.49
         for rect in p.locator('#names span').evaluate_all('(nodes)=>nodes.map(n=>n.getBoundingClientRect().toJSON())'):
             assert 0<rect['top']<rect['bottom']<h and 0<rect['left']<rect['right']<w
-    ok("Пять размеров окна, включая 2560×1440 и вертикальный экран")
+    ok("Planets and labels fit five window sizes, including 2560 × 1440 and a portrait display.")
     p.set_viewport_size({'width':768,'height':432})
     wait(p,'Helio.snapshot().width===768')
     before=snapshot(p)['frames']
@@ -193,12 +193,12 @@ def test_clock(browser,package):
         p.evaluate('window.loss.restoreContext()')
         wait(p,f'Helio.snapshot().ready && Helio.snapshot().frames>{before}')
         assert_ok(p)
-        ok("Восстановление контекста WebGL с повторной загрузкой материалов")
+        ok("The renderer restores the WebGL context and reloads materials.")
     set_properties(p,week=True)
     p.reload()
     wait(p)
     assert current(p,BASE)==first
-    ok("Повторный запуск в 1:1, без сохранения ускоренного времени")
+    ok("Relaunching after fast forward restores real time at 1∶1.")
     assert_ok(p)
     p.close()
 
@@ -218,7 +218,7 @@ def test_zones(browser,package):
         assert_ok(p)
         p.close()
     assert coords[0]==coords[1]==coords[2]
-    ok("Три пояса при одном UTC, дробное смещение, смена даты и оба перехода DST в браузере")
+    ok("The same UTC instant produces the same planetary positions in three time zones. Clock checks cover a fractional offset, a date change and both daylight saving transitions.")
 
 def test_preview(browser,package):
     p=open_app(browser,1280,720,preview=True,zone='Asia/Kathmandu',package=package,init=INIT)
@@ -241,7 +241,7 @@ def test_preview(browser,package):
     assert state['rate']==1
     for key,value in dict(labels=True,tilt=44,roll=13,quality=1,fps=1,effects=84).items():
         assert state['settings'][key]==value,(key,state)
-    ok("HTML-просмотр сохраняет вид после перезапуска и возвращает реальное время")
+    ok("The HTML preview restores the saved view and returns to real time after a restart.")
     p.keyboard.press('s')
     p.locator('#home').click()
     assert snapshot(p)['settings']['tilt']==53
@@ -251,7 +251,7 @@ def test_preview(browser,package):
     with p.expect_download(timeout=12000) as item:p.locator('#save').click()
     shot=item.value.path().read_bytes()
     assert shot[:8]==b'\x89PNG\r\n\x1a\n' and len(shot)>200000
-    ok("Возврат к исходному ракурсу и заводским настройкам, экспорт PNG")
+    ok("The original camera view and default settings can be restored, and PNG export works.")
     p.keyboard.press('Escape')
     assert p.locator('#panel').is_hidden()
     assert_ok(p)
@@ -296,8 +296,8 @@ def test_cadence(browser,package):
     dev.detach()
     assert_ok(p)
     p.close()
-    ok("Лимиты 30 и 60 при тестовых сигналах 60, 120 и 144 Гц")
-    ok("Смена часового пояса открытой страницы при фиксированном UTC")
+    ok("The 30 and 60 fps limits hold at simulated refresh rates of 60, 120 and 144 Hz.")
+    ok("Changing the time zone while the page is open updates local time at a fixed UTC instant.")
 
     p=open_app(browser,2048,1152,package=package,dpr=1.25,init=INIT)
     wait(p)
@@ -305,15 +305,15 @@ def test_cadence(browser,package):
     assert (s['width'],s['height'])==(2560,1440)
     assert_ok(p)
     p.close()
-    ok("Масштаб интерфейса 125 % при физическом разрешении 2560×1440")
+    ok("The interface scales to 125% at a physical resolution of 2560 × 1440.")
 
 def run(options):
     with sync_playwright() as pw:
         browser=launch(pw)
         verify_sky(browser,options.package)
-        ok("Фон сохраняется между кадрами")
+        ok("The star field stays visible between frames.")
         verify_motion(browser,options.package)
-        ok("Движение пыли и астероидов на границе интервала и при входном времени до пяти лет непрерывной работы")
+        ok("Dust and asteroids move continuously across animation intervals and at simulated uptimes of up to five years.")
         test_gear(browser,options.package)
         test_language(browser,options.package,options.preview or options.package)
         test_clock(browser,options.package)

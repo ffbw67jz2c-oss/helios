@@ -1,22 +1,22 @@
-# Фоновый слой Windows
+# Windows desktop layer
 
-Модуль `DesktopLayer.cs` рассчитан на Windows 11 x64, .NET Framework 4.8 и C# 7.3. Собирайте с платформой x64, манифестом PerMonitorV2 и обычными правами пользователя. Окно обоев должно быть без рамки и панели задач, без захвата фокуса и без автоматического масштабирования формы. Используется основной экран целиком, включая область за панелью задач.
+`DesktopLayer.cs` targets Windows 11 x64, .NET Framework 4.8, and C# 7.3. Build for x64 with a PerMonitorV2 manifest and run as a standard user. Use a borderless wallpaper window with no taskbar button. Disable automatic form scaling and show the window without taking focus. It covers the entire primary display, including the area behind the taskbar.
 
-## Вызовы из потока интерфейса
+## Calls on the UI thread
 
-1. Дождитесь `IsExplorerReady()`. Получите дескриптор скрытой формы и вызовите `Attach(hwnd, out error)`. При ошибке закройте форму, оставив пользователю прежний фон.
-2. Покажите форму с `ShowWithoutActivation`. Проверьте `IsAttached(hwnd)` сразу после показа и затем периодически. Храните цикл сообщений отдельно от формы. Если исчезло окно Проводника, изменилась геометрия экрана или потеряна привязка, закройте старую форму и создайте новую после готовности оболочки. Не обращайтесь к свойству `Handle` уже уничтоженной формы для проверки, иначе WinForms может создать окно заново.
-3. `DesktopActive()` определяет активность рабочего стола по окну переднего плана. Ввод клавиш и мыши этот модуль не перехватывает. Для интерактивных элементов используется отдельное окно.
-4. `FullscreenApp()` проверяет, перекрывает ли клиентская область другого активного окна весь основной экран. Это приближённый признак. При скрытой панели задач развёрнутое приложение без рамки тоже может попасть под него.
+1. Wait for `IsExplorerReady()` to return true. Get the hidden form’s window handle and call `Attach(hwnd, out error)`. If attachment fails, close the form to leave the existing wallpaper visible.
+2. Show the form with `ShowWithoutActivation`. Call `IsAttached(hwnd)` immediately after showing it and periodically thereafter. Keep the message loop independent of the form’s lifetime. If Explorer’s window disappears, the display geometry changes, or the attachment breaks, close the old form and wait for the shell to be ready before creating a replacement. Avoid reading a destroyed form’s `Handle` property to check its state. WinForms may recreate the window.
+3. `DesktopActive()` checks the foreground window to determine whether the desktop is active. The module does not intercept keyboard or mouse input. Use a separate window for interactive controls.
+4. `FullscreenApp()` checks whether another foreground window’s client area covers the entire primary display. This is a heuristic. A maximized borderless app can also satisfy it when the taskbar is hidden.
 
-## Совместимость
+## Compatibility
 
-Публичного контракта Microsoft на размещение живых обоев под значками нет. Системное сообщение `0x052C` и структура окон Проводника могут меняться в новых версиях Windows. Порядок окон изучен по [исходникам Lively](https://github.com/rocksdanister/lively/blob/bbffe033a85e5b4b6f65e127bd01efef72ffa703/src/Lively/Lively/Core/WinDesktopCore.cs). Реализация написана для этого проекта.
+Microsoft provides no public API contract for placing live wallpapers under desktop icons. The `0x052C` message and Explorer’s window hierarchy may change between Windows versions. We used [Lively’s source code](https://github.com/rocksdanister/lively/blob/bbffe033a85e5b4b6f65e127bd01efef72ffa703/src/Lively/Lively/Core/WinDesktopCore.cs) to study window ordering. The Helios implementation was written for this project.
 
-В классической структуре используется слой WorkerW за окном значков. В современных сборках, включая 24H2, при наличии у Progman стиля WS_EX_NOREDIRECTIONBITMAP окно обоев помещается внутрь Progman между SHELLDLL_DefView и WorkerW. Проверка сразу после показа может восстановить порядок собственного окна приложения. Стили и порядок системных окон программа не меняет. Если расположение не распознано, модуль возвращает ошибку.
+In the classic layout, Helios uses the `WorkerW` layer behind the window containing the icons. On newer builds, including 24H2, if `Progman` has the `WS_EX_NOREDIRECTIONBITMAP` style, Helios places its own window inside `Progman` between `SHELLDLL_DefView` and `WorkerW`. The check immediately after showing the window can restore its position in the Z order. Helios leaves the styles and order of system windows unchanged. The module returns an error if it cannot identify the layout.
 
-[SetParent](https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-setparent) между процессами с разными режимами DPI может менять режим масштабирования. [MapWindowPoints](https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-mapwindowpoints) учитывает координаты родителя и зеркальные интерфейсы. После привязки проверяются экранные границы.
+Calling [SetParent](https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-setparent) across processes with different DPI awareness modes can change scaling behavior. [MapWindowPoints](https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-mapwindowpoints) accounts for the parent’s coordinate system and mirrored layouts. After attachment, the module checks the window bounds in screen coordinates.
 
-Обязательна проверка на целевой Windows с её версией Проводника и драйверов. На Linux компиляция не подтверждает работу под значками. Проверьте Win+D, открытие значков и меню, шестерёнку, полноэкранное окно, выход из сна и остановку обоев. Если другой хост уже показывает анимированные обои на этом экране, сначала остановите их.
+Test on the target Windows system with its installed Explorer and driver versions. Compiling on Linux cannot verify placement under desktop icons. First stop any other animated wallpaper running on that display. Check **Win+D**, opening desktop icons and menus, the settings gear, a full-screen window, wake from sleep, and stopping the wallpaper.
 
-Из корня исходного проекта запустите `pwsh -NoProfile -File native/tests/Layer.Tests.ps1`. Проверка компилирует только управляемую часть модуля и подставляет модель окон вместо всех системных вызовов. Она выполняет 32 проверки для двух схем размещения окон без обращения к рабочему столу. Сценарий испытан в PowerShell 7.4.
+From the source root, run `pwsh -NoProfile -File native/tests/Layer.Tests.ps1`. The test compiles only the managed logic and replaces all OS calls with a simulated window hierarchy. It runs 32 checks across both window layouts without accessing the desktop. The script was tested with PowerShell 7.4.

@@ -1,85 +1,83 @@
-# Гелиос через Lively в Windows 11
+# Helios with Lively Wallpaper on Windows 11
 
-Для версии с собственным установщиком откройте [руководство Гелиоса](desktop.md). Следующие шаги нужны только при выборе Lively.
+If you downloaded the standalone installer, follow the [Helios app guide](desktop.md). The steps below apply to Lively Wallpaper, a free app by rocksdanister. The wallpaper works offline. Installing Lively and synchronizing the clock for the first time may require internet access. You can complete all steps manually without running scripts.
 
-Понадобится бесплатный **Lively Wallpaper** от rocksdanister. Сами обои работают без интернета. Установка приложения и первая синхронизация времени могут потребовать подключения. Все шаги можно выполнить вручную без запуска сценариев.
+**Choose a library language before importing.** Use `SolarSystem-Lively-EN.zip` for an English library card or `SolarSystem-Lively.zip` for a Russian card. Both packages let you switch the wallpaper interface between **RU** and **EN** at the top of the settings panel.
 
-Язык карточки в библиотеке Lively определяется при импорте. Для английской карточки используйте `SolarSystem-Lively-EN.zip` вместо `SolarSystem-Lively.zip` в приведённых ниже шагах. На самих обоях выбор **RU / EN** вверху панели настроек работает в обеих сборках.
+## 1. Save your current settings
 
-## 1. Сохраните прежний вид
+1. Before installing or changing settings, press **Win+I** and go to **Personalization → Themes**. If available, use **Save** to save the current theme under a new name. Note the theme name and record the mode and accent color under **Colors**. Keep your original picture or slideshow folder on disk. For Windows Spotlight, simply note that mode.
+2. If you already use Lively, record the wallpaper on each monitor, the display arrangement, and your pause and startup settings. Also check **Windows Settings → Apps → Startup**. Taking a picture of these screens can help.
+3. If you downloaded the full bundle, extract the outer archive and leave the inner wallpaper ZIP intact. Optionally run `windows\01-Start.cmd`. Before opening Lively, this helper writes selected settings to a new text file in `%LOCALAPPDATA%\HeliosWallpaper\Backups`. It selects `SolarSystem-Lively.zip` in File Explorer and tries to open the installed Microsoft Store version of Lively. If you want the English card, select `SolarSystem-Lively-EN.zip` yourself.
 
-1. До установки и смены настроек нажмите **Win+I → Персонализация → Темы**. Сохраните текущую тему под отдельным именем, если кнопка доступна. Запишите название темы, режим и цвет в разделе «Цвета». Оставьте на диске исходную картинку или папку слайд-шоу. Для Windows Spotlight достаточно записать режим.
-2. Если Lively уже установлен, запишите название прежних обоев на каждом экране, размещение, параметры паузы и автозапуска. Проверьте также **Параметры Windows → Приложения → Автозагрузка**. Удобно сфотографировать эти страницы.
-3. Извлеките внешний архив целиком. Внутренний файл **SolarSystem-Lively.zip** оставьте запакованным. По желанию запустите **windows\01-Start.cmd**. До открытия приложения он запишет выбранные параметры в новый текстовый файл в `%LOCALAPPDATA%\HeliosWallpaper\Backups`, выделит ZIP в Проводнике и попробует открыть установленную версию из Microsoft Store.
+The record includes settings and paths from the standard Lively folders and the current Windows profile. The estimated Desktop Window Manager (DWM) color may differ from the color shown in Settings. If Lively was running, it may not have saved your latest changes to disk yet. Keep the saved theme and your notes separately. Each run creates a fresh record. The helper does not copy photos, the wallpaper library, or individual wallpaper profiles.
 
-Запись содержит значения и пути из стандартных папок Lively и параметров текущего пользователя. Примерный цвет DWM может отличаться от цвета в меню. Если приложение было запущено, последние изменения могли ещё не попасть в файлы. Сохраните тему и свои заметки отдельно. Скрипт не копирует фотографии, саму библиотеку или профили отдельных обоев. При каждом запуске создаётся новая запись.
+## 2. Install and launch
 
-## 2. Установите и запустите
+1. Open Lively from Start or its system tray icon. If needed, install [Lively Wallpaper from the Microsoft Store](https://apps.microsoft.com/detail/9ntm2qc6qws7) or use the [official installer on GitHub](https://github.com/rocksdanister/lively/releases). You need only one version. The helper downloads and installs nothing.
+2. In Lively settings, keep **WebView2 / Edge** as the web wallpaper player. If enabled, temporarily turn off the desktop picture and lock screen picture options. This prevents Lively from replacing the Windows background with a snapshot of the wallpaper.
+3. Select the target monitor in the displays panel. For a single display, choose **Screen**. Drag the selected wallpaper ZIP from File Explorer into Lively, or use **Add Wallpaper → Browse**. Wait for the Helios card to appear in **Library**, then click it. Use the existing card on subsequent launches.
+4. Press **Win+D**. The scene should appear behind the desktop icons. To change its settings, right-click the card in Lively and select **Customize Wallpaper**. On a 27-inch QHD monitor, keep the native **2560 × 1440** resolution and choose a comfortable Windows display scale. Helios defaults to high quality and a 30 fps cap. Try 60 fps if your hardware has enough headroom.
 
-1. Если Lively уже установлен, откройте его через «Пуск» или значок в трее. Иначе установите [Lively Wallpaper из Microsoft Store](https://apps.microsoft.com/detail/9ntm2qc6qws7) и откройте его. Также доступен [официальный установщик на GitHub](https://github.com/rocksdanister/lively/releases). Достаточно одной версии. Помощник ничего не скачивает и не устанавливает.
-2. В Lively откройте настройки. Для веб-обоев оставьте **WebView2 / Edge**. Временно отключите «Изображение на рабочем столе» и «Изображение на экране блокировки», если эти функции были включены. Так Lively не будет заменять системный фон снимком обоев.
-3. Выберите нужный монитор в панели экранов. Для одного экрана используйте режим **«Экран»**. Перетащите **SolarSystem-Lively.zip** из Проводника в окно Lively. Второй способ — **«Добавить обои» → «Обзор»**. Дождитесь карточки в «Библиотеке» и нажмите на неё. При следующих запусках выбирайте уже созданную карточку.
-4. Нажмите **Win+D**. На рабочем столе за значками должна появиться сцена. Параметры доступны по правому щелчку на карточке в Lively → **«Настроить обои»**. Для монитора 27″ оставьте родное разрешение **2560 × 1440** и удобный масштаб Windows. По умолчанию выбраны высокое качество и ограничение 30 кадров/с. При достаточном запасе производительности можно выбрать 60 кадров/с.
+**Gear and saved preferences.** In Lively, choose **Input device → Mouse** to activate the gear in the upper-right corner. Enable **Disk cache** in the web player settings to save changes made through the gear. With caching disabled, these changes may reset when the wallpaper restarts. Lively stores the card settings separately and sends any values you change there to the scene.
 
-Для работы шестерёнки справа вверху в настройках Lively выберите **Устройство ввода → Мышь**. Для сохранения настроек самой веб-страницы включите **Дисковый кэш** в настройках веб-проигрывателя. Если кэш отключён, изменения из шестерёнки могут сбрасываться после перезапуска. Карточка хранит свои параметры отдельно. Изменение значения на карточке передаётся сцене.
+**Automatic startup.** Enable **Lively Settings → General → Start with Windows**. Check the Lively toggle in **Windows Settings → Apps → Startup**. The wallpaper should appear automatically the next time you sign in. Closing the Lively window normally leaves the app running in the system tray. **Exit** closes it completely.
 
-Для запуска при входе откройте **Настройки Lively → Основные → Запускать с Windows**. Проверьте переключатель Lively в **Параметры Windows → Приложения → Автозагрузка**. После следующего входа фон должен появиться без ручного запуска. Обычное закрытие окна Lively оставляет приложение в трее. Команда «Выход» полностью его завершает.
+## 3. Check the clock and automatic pause
 
-## 3. Проверьте время и паузу
+**Time.** Press **Win+I** and open **Time & language → Date & time**. Check the date, time, and time zone. If the clock is wrong, enable **Set time automatically** and click **Sync now** while connected to the internet. You can choose your time zone manually. Planet positions follow the current UTC instant. Changing only the time zone while UTC remains correct should leave the planets in place. After a manual correction, verify the time on the wallpaper. On a managed PC, leave organizational settings unchanged.
 
-**Время.** Нажмите **Win+I → Время и язык → Дата и время**. Проверьте системные дату, время и часовой пояс. Если часы неверны, включите автоматическую установку времени и нажмите «Синхронизировать сейчас» при доступном интернете. Пояс можно выбрать вручную. Положения планет привязаны к текущему моменту UTC. Смена только часового пояса при правильном UTC не должна сдвигать планеты. После ручной коррекции проверьте время на обоях. На управляемом ПК оставьте организационные настройки без изменений.
+**Pause.** In **Lively Settings → Performance → Wallpaper playback**, select the pause icon **Ⅱ** for **Applications fullscreen**. Leave **Pause algorithm** set to **Grid**. For multiple monitors, use **Pause rule** to choose whether to pause per display or across all displays. You can also pause the wallpaper on battery power and in battery saver mode.
 
-**Пауза.** В **Настройки Lively → Производительность → Воспроизведение обоев** выберите у пункта **«Полноэкранные приложения»** значок паузы **Ⅱ**. Оставьте «Алгоритм паузы» в режиме **Grid**. Для нескольких мониторов выберите «Тип паузы» отдельно для каждого экрана или для всех сразу. При желании укажите паузу также для работы от аккумулятора и режима энергосбережения.
+**Test.** Press **F11** to put a browser into full-screen mode. Wait 15 seconds, return to the desktop, and check that the scene resumes at the current time. A game’s GPU usage alone cannot tell you whether the wallpaper is still rendering. Compare the two measurements in section 5. Grid can also trigger when windows cover nearly the entire screen.
 
-**Проверка.** Откройте браузер на весь экран клавишей F11, подождите 15 секунд и вернитесь к рабочему столу. Проверьте, что сцена продолжает работу с текущим временем. Игровая нагрузка на GPU сама по себе не доказывает работу обоев. Для проверки паузы сравните два замера ниже. Grid может срабатывать и при почти полном перекрытии экрана окнами.
+## 4. Optional Windows appearance
 
-## 4. Оформление по желанию
+Once you have saved your existing theme, you can open **Helios.deskthemepack**. The easiest time to apply it is before starting the live wallpaper. The package contains a standard [Windows theme](https://learn.microsoft.com/en-us/windows/win32/controls/themesfileformat-overview) and an embedded copy of the static background. It requests dark mode for Windows and apps, an amber **#D8953D** accent, and the **Fit** picture setting to preserve proportions. Install the Lively package as described in section 2 for animation and calendar synchronization. If Windows applies only some theme settings, set the rest manually.
 
-После сохранения прежней темы можно открыть **Helios.deskthemepack**. Удобно сделать это перед включением живых обоев. Пакет содержит штатную [тему Windows](https://learn.microsoft.com/en-us/windows/win32/controls/themesfileformat-overview) и встроенную копию неподвижного фона. В теме заданы тёмный режим системы и приложений, цвет **#D8953D** и вписывание фотографии с сохранением пропорций. Для движения и синхронизации по календарю установите пакет через Lively по разделу 2. Если Windows применит лишь часть параметров, их можно выбрать вручную.
+Press **Win+I** and open **Personalization → Colors**. Select **Dark** mode. Set the accent color to **Manual**, then select **View colors → More**. Try amber **#D8953D** (RGB 216, 149, 61). If Windows restricts this shade for contrast, choose a similar built-in color. Showing the accent color on the taskbar is optional.
 
-В **Win+I → Персонализация → Цвета** выберите тёмный режим. Для цвета элементов выберите ручную настройку, затем «Просмотреть цвета» и «Подробнее». Попробуйте янтарный **#D8953D** (RGB 216, 149, 61). Если Windows ограничивает оттенок из-за контрастности, выберите близкий из встроенной палитры. Включать окраску панели задач необязательно.
+For a still wallpaper, close the Lively wallpaper on this display and choose **Personalization → Background → Picture → Browse photos → fallback.jpg**. This changes the Windows background. The still image remains fixed as time passes.
 
-Если нужны только неподвижные обои, отключите Lively на этом экране и выберите **Персонализация → Фон → Фото → Обзор фотографий → fallback.jpg**. При этом изменится фон Windows. Статичное изображение не обновляется по часам.
+## 5. Measure resource usage on your PC
 
-## 5. Замерьте нагрузку на своём ПК
+Results depend on the driver, resolution, frame rate, and number of monitors. If Windows reports the display resolution, refresh rate, and driver version for the adapter, the helper shows those details only in the measurement window. With multiple displays, verify the target display mode in **Settings → System → Display → Advanced display**.
 
-Цифры зависят от драйвера, разрешения, частоты кадров и числа мониторов. Если Windows сообщает разрешение, частоту обновления и версию драйвера для адаптера, помощник покажет их только в окне замера. При нескольких мониторах проверьте режим нужного экрана в **Параметры → Система → Дисплей → Расширенный дисплей**.
-
-| Проверка | Как выполнить |
+| Test | Procedure |
 |---|---|
-| Видимый рабочий стол | Подождите минуту после запуска. Сверните библиотеку в трей. Откройте **windows\03-Measure.cmd**, в течение 8 секунд нажмите Win+D и оставьте сцену видимой на 40 секунд. |
-| Полный экран | Повторите запуск. В течение 8 секунд переключитесь в браузер с пустой вкладкой и нажмите F11. Через 40 секунд выйдите из полноэкранного режима и вернитесь к окну замера. |
-| Результат | Сравните средние и максимальные значения в окнах. CSV с датой и временем каждого запуска появятся в `%LOCALAPPDATA%\HeliosWallpaper\Measurements`. Определите прогоны по времени. |
+| Desktop visible | Wait one minute after startup. Minimize the library to the system tray. Run `windows\03-Measure.cmd`, press **Win+D** within 8 seconds, and leave the scene visible for 40 seconds. |
+| Full screen | Run the command again. Within 8 seconds, switch to a blank browser tab and press **F11**. After 40 seconds, leave full-screen mode and return to the measurement window. |
+| Results | Compare the averages and peaks in the two windows. Each run writes a timestamped CSV to `%LOCALAPPDATA%\HeliosWallpaper\Measurements`. Use the timestamps to identify the runs. |
 
-Замер длится около 30 секунд с шагом около двух секунд. В него входят процессы Гелиоса и Lively и их дочерние процессы текущего сеанса, в том числе WebView2. В столбце `Players` указаны найденные проигрыватели. Если они открыты одновременно, их показатели суммируются. Для отдельного измерения оставьте запущенным только один проигрыватель. При паузе ожидается уменьшение нагрузки на вычисления и отрисовку, память может остаться занятой.
+Each run samples about every two seconds for roughly 30 seconds. It includes Helios, Lively, and their child processes, including WebView2, in the current session. The `Players` column lists the detected players. If both are running, the helper combines their measurements. Run one player at a time to measure it individually. Pausing should reduce computation and rendering load. Memory may remain allocated.
 
-- **ЦП** — прирост процессорного времени по отношению к прошедшему времени и числу логических процессоров. Учитываются процессы, присутствовавшие на обеих границах интервала.
-- **GPU** — загрузка самого занятого блока по доступным счётчикам Windows. Для одного блока одного адаптера складывается вклад выбранных процессов. Это приближённая оценка. Поле без показаний оставлено пустым.
-- **Оперативная память** — сумма рабочих наборов в МиБ. Общие страницы могут учитываться несколько раз.
-- **Выделенная видеопамять по процессам** — сумма доступных счётчиков WDDM `DedicatedUsage` для процессов проигрывателей и их дочерних процессов на всех адаптерах. В CSV столбец `GpuDedicatedProcessSumBytes` содержит байты, в окне единица измерения — МиБ. При отсутствии показаний поле остаётся пустым, измеренный ноль сохраняется.
+- **CPU** measures the increase in processor time relative to elapsed time and the number of logical processors. It counts processes present at both ends of each interval.
+- **GPU** estimates utilization of the busiest engine using available Windows counters. For each engine on a given adapter, the helper sums the contributions of the selected processes. The field stays blank if no reading is available.
+- **RAM** sums process working sets in MiB. Shared pages can be counted more than once.
+- **Dedicated GPU memory by process** sums the available WDDM `DedicatedUsage` counters for the players and their child processes across all adapters. The CSV column `GpuDedicatedProcessSumBytes` reports bytes. The measurement window displays MiB. A blank field means no readings were available. A measured zero appears as zero.
 
-Общие графические ресурсы [могут учитываться несколько раз](https://devblogs.microsoft.com/directx/gpus-in-the-task-manager/). Microsoft также [описывает ошибку в показаниях отдельных процессов в Windows 10](https://learn.microsoft.com/en-us/troubleshoot/windows-client/performance/gpu-process-memory-counters-report-wrong-value). Рост суммы сам по себе не доказывает утечку памяти. Для оценки фактического расхода видеопамяти всего адаптера смотрите **Диспетчер задач → Производительность → Графический процессор → Выделенная память**.
+Shared graphics resources [can be counted more than once](https://devblogs.microsoft.com/directx/gpus-in-the-task-manager/). Microsoft also [documents a problem with per-process counters on Windows 10](https://learn.microsoft.com/en-us/troubleshoot/windows-client/performance/gpu-process-memory-counters-report-wrong-value). An increasing total alone does not establish a memory leak. To check dedicated memory use across the whole adapter, open **Task Manager → Performance → GPU → Dedicated GPU memory**.
 
-Без скрипта нажмите **Ctrl+Shift+Esc → Подробности**. В выборе столбцов включите «ЦП», «Память (рабочий набор)», «Графический процессор» и «Ядро графического процессора», если они доступны. Проверьте Lively, Lively.Player.WebView2 и связанные процессы msedgewebview2. Последние используются и другими приложениями. Если нагрузка высока, сначала уменьшите ограничение кадров или качество в настройках обоев и повторите тест.
+To measure manually, press **Ctrl+Shift+Esc** and open **Details**. Use **Select columns** to enable **CPU**, **Memory (working set)**, **GPU**, and **GPU engine** where available. Check Lively, Lively.Player.WebView2, and their associated msedgewebview2 processes. Other apps also use msedgewebview2. If usage is high, lower the frame rate cap or quality in the wallpaper settings and repeat the test.
 
-## 6. Сохраните настоящий снимок рабочего стола
+## 6. Capture the desktop
 
-Скройте личные файлы и уведомления. Откройте **windows\04-Screenshot.cmd**. Для подтверждения введите **1**, нажмите Enter, затем сразу **Win+D**. Через 8 секунд помощник сохранит один PNG основного экрана в `%LOCALAPPDATA%\HeliosWallpaper\Screenshots` и выделит его в Проводнике. В кадре будет всё видимое, включая панель задач. Скрипт не использует буфер обмена и ничего не отправляет. Любой другой ответ отменит снимок.
+Hide personal files and notifications. Run `windows\04-Screenshot.cmd`. To confirm, type **1**, press **Enter**, then immediately press **Win+D**. After 8 seconds, the helper saves one PNG of the primary display to `%LOCALAPPDATA%\HeliosWallpaper\Screenshots` and selects it in File Explorer. The image includes everything visible on that screen, including the taskbar. The script leaves the clipboard untouched and sends nothing. Any other response cancels the capture.
 
-Без скрипта используйте «Ножницы» Windows с задержкой и нужной областью. Для приватного снимка заранее проверьте автосохранение, синхронизацию буфера обмена и выберите локальную папку вне облачной синхронизации.
+For a manual capture, use Windows Snipping Tool with a delay and choose the desired area. For a private screenshot, check automatic saving and clipboard synchronization first. Choose a local folder outside cloud sync.
 
-## 7. Верните прежний вид
+## 7. Restore your previous desktop
 
-1. Откройте Lively из трея. На нужном мониторе выберите прежнюю карточку или «Отключить обои». В режиме «Перекрывать» или «Копировать» команда может затронуть все экраны. При необходимости сначала верните прежнее размещение.
-2. **windows\02-Rollback.cmd** открывает папку с записями, если они есть, и раздел «Темы». Выберите запись до первого изменения. Вручную верните только изменённые параметры паузы, автозапуска, браузера и замены изображений. Помощник не перезаписывает действующие настройки.
-3. Если меняли оформление, выберите сохранённую тему и проверьте «Фон» и «Цвета». Восстановите прежний режим фона или выберите исходную фотографию. При желании удалите из библиотеки только карточку этих обоев.
-4. Если Lively раньше не было и оно больше не потребуется, сначала экспортируйте нужные обои. Удаление версии из Store может стереть её локальную библиотеку. Приложение удаляется через **Параметры → Приложения → Установленные приложения**. Созданные помощниками записи можно удалить отдельно после проверки восстановления.
+1. Open Lively from the system tray. On the target display, select the previous card or choose **Close Wallpaper**. In **Span** or **Duplicate** mode this can affect all displays. Restore the previous display arrangement first if necessary.
+2. Run `windows\02-Rollback.cmd` to open the backup folder, if records exist, and the Windows **Themes** page. Choose the record from before your first change. Manually restore only the pause, startup, browser, and picture replacement options you changed. The helper leaves current settings intact.
+3. If you changed the Windows appearance, select your saved theme and check **Background** and **Colors**. Restore the original background mode or choose the original picture. If desired, remove just the Helios card from the library.
+4. If you installed Lively specifically for Helios and no longer need it, export any wallpapers you want to keep first. Uninstalling the Store version may delete its local library. Remove the app through **Settings → Apps → Installed apps**. Once you have checked the restored desktop, you can delete the helpers’ records separately.
 
-## Если что-то пошло не так
+## Troubleshooting
 
-- При блокировке сценариев PowerShell используйте ручные шаги выше. Менять политику выполнения, снимать блокировку или запускать помощники от администратора не нужно.
-- Если библиотека не приняла файл, проверьте, что выбран именно внутренний ZIP и что в его корне видны `LivelyInfo.json` и `index.html`. Окно Lively и Проводник должны работать с одинаковыми обычными правами.
-- При пустом экране отключите ручную паузу, нажмите Win+D и проверьте выбранный монитор. Проверьте WebView2 и обновления Windows. Если среда отсутствует, используйте [официальную страницу Microsoft WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). Пока проблема не устранена, доступен `fallback.jpg`.
-- Путь вида `%LOCALAPPDATA%\HeliosWallpaper` можно вставить прямо в адресную строку Проводника. Файлы могут содержать локальные пути, а снимки — личные данные. Проверьте их перед передачей кому-либо.
+- **PowerShell scripts are blocked.** Use the manual steps above. Leave the execution policy and file protections in place. The helpers require no administrator privileges.
+- **Lively rejects the file.** Select the inner ZIP and check that its root contains `LivelyInfo.json` and `index.html`. Run Lively and File Explorer with the same standard user privileges.
+- **The screen is blank.** Turn off manual pause, press **Win+D**, and check the selected monitor. Check WebView2 and Windows updates. If the runtime is missing, use the [official Microsoft WebView2 Runtime page](https://developer.microsoft.com/microsoft-edge/webview2/). You can use `fallback.jpg` while troubleshooting.
+- **Finding saved files.** Paste a path such as `%LOCALAPPDATA%\HeliosWallpaper` directly into the File Explorer address bar. Records can contain local paths, and screenshots can show private information. Review them before sharing.
 
-Инструкции сверены с [Lively 2.2.1.0](https://github.com/rocksdanister/lively/releases/tag/v2.2.1.0), [описанием установки](https://github.com/rocksdanister/lively/wiki/Getting-Started), [форматом ZIP](https://github.com/rocksdanister/lively/wiki/Lively-Wallpaper-File), [веб-проигрывателем](https://github.com/rocksdanister/lively/wiki/Web-Player) и [правилами паузы](https://github.com/rocksdanister/lively/wiki/Performance). В других версиях названия пунктов могут различаться. Синтаксис и расчёты проверены в PowerShell 7 на Linux с тестовыми данными. Фактический запуск в Windows, захват рабочего стола и производительность на компьютере пользователя здесь не проверялись.
+These instructions were checked against [Lively 2.2.1.0](https://github.com/rocksdanister/lively/releases/tag/v2.2.1.0), its [installation guide](https://github.com/rocksdanister/lively/wiki/Getting-Started), [ZIP format](https://github.com/rocksdanister/lively/wiki/Lively-Wallpaper-File), [web player](https://github.com/rocksdanister/lively/wiki/Web-Player), and [pause rules](https://github.com/rocksdanister/lively/wiki/Performance). Labels may vary across versions. Script syntax and calculations were tested in PowerShell 7 on Linux with simulated data. Launching the app on Windows, capturing the desktop, and measuring performance on a target PC remain unverified.

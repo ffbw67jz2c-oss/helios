@@ -1,93 +1,93 @@
-# Гелиос · результаты проверки
+# Helios verification results
 
-27 декабря 2026 года
+December 27, 2026
 
-**Подготовлены** установщик и самостоятельный проигрыватель Windows 11 x64, веб-обои для Lively Wallpaper, автономный просмотр, статичная системная тема Windows, резервная фотография, исходный проект, средства измерения и инструкции. Файл `Helios-Report.html` в переносимом комплекте повторяет сравнение с NASA/JPL Horizons без интернета. В нём можно выбрать дату и планету.
+The distribution includes the standalone Windows 11 x64 app and installer, Lively web wallpapers, an offline preview, a static Windows theme, a fallback image, source code, measurement tools and instructions. Select a planet and a date in the interactive report to reproduce the NASA/JPL Horizons comparison offline. Current source builds include `Helios-Report.en.html` in English and `Helios-Report.html` in Russian. The original 1.2.0 download includes the Russian report only.
 
-Испытательный стенд работал на Debian 13 с процессором AMD EPYC 9V45, лимитом в 4 логических ядра и 16 ГиБ ОЗУ. Использовалась программная отрисовка SwiftShader. Проверка на физическом ПК с Windows 11 и дискретной видеокартой пока не проводилась.
+**Test environment.** Debian 13 on an AMD EPYC 9V45 with a limit of four logical cores and 16 GiB RAM. SwiftShader rendered the scene in software. Testing on a physical Windows 11 PC with a discrete graphics card remains pending.
 
-## Версия 1.2 с переключением языка
+## Version 1.2 and language switching
 
-- Скомпилированы две программы C# под Windows 11 x64, .NET Framework 4.8. Проверены формат PE32+ GUI, наличие метаданных .NET и совпадение встроенной копии с отдельным переносимым архивом. Дважды проверена распаковка под Mono в отдельный каталог. Для тестирования обработки архивов, путей и масштабирования формы использовались тестовые данные и виртуальный дисплей.
-- В Chromium с языками ru-RU, en-US и de-DE проверены автоматический выбор языка, переключение RU и EN, сохранение, формат даты и сообщения о границах эфемерид. Сверены координаты при одном моменте UTC до и после переключения. Под Mono проверены языки установщика и меню на панелях с масштабом 100–200 %.
-- В Chromium проверены открытие и закрытие панели мышью, перенос, шаг наклона, яркость, подписи, частота, перезапуск с повторной передачей свойств Lively и сброс. [Отдельная проверка связи между двумя окнами](native-checks.json) использовала макет WebView2. Проверены два запуска, 20 изменений и 18 сочетаний языка, размера и вкладки. Изменения сохраняются при доступном хранилище. Ускорение при запуске всегда выключено.
-- Отдельно пройдены 32 проверки логики окон на моделях рабочего стола в PowerShell. Под Mono и Xvfb выполнено 77 проверок форм и цикла обработки событий с имитацией WebView2, вызовов Win32, ярлыков и системных событий. Проверены расположение шестерёнки при масштабах 100–200 %, открытие настроек через значок, пауза и повторный запуск.
-- Непосредственное подключение к Проводнику, настоящая автозагрузка и доступность WebView2 на целевом ПК не проверены. Способ размещения обоев за значками зависит от версии оболочки Windows. Профиль нагрузки ниже относится к сцене в Linux. Запись панели в MP4 сделана на веб-версии с тестовыми моментами и программным указателем. Для запуска на ПК см. [инструкцию](desktop.md).
+- Both C# applications compiled for Windows 11 x64 and .NET Framework 4.8. Checks confirmed PE32+ GUI format, .NET metadata and a byte-for-byte match between the embedded payload and the portable ZIP. We tested extraction twice under Mono in an isolated directory. Archive handling, paths and form scaling were tested with fixtures and a virtual display.
+- Chromium tests with `ru-RU`, `en-US` and `de-DE` covered automatic language selection, switching between RU and EN, persistence, date formatting and messages for dates outside the ephemeris range. We compared planet coordinates before and after switching languages at the same UTC instant. Mono tests covered the installer and menu languages at 100–200% display scaling.
+- Chromium tests covered opening and closing the panel with the mouse, moving it to the other side, adjusting tilt in steps, changing brightness, toggling labels, selecting the frame rate, restarting with Lively properties reapplied and resetting the settings. A [separate test of communication between the two windows](native-checks.json) used a WebView2 mock. It covered two launches, 20 edits and 18 combinations of language, panel size and tab. Changes persist when storage is available. Fast forward is always off at startup.
+- PowerShell passed 32 checks of window logic against simulated desktop layouts. Mono and Xvfb ran 77 checks of forms and the event loop with simulated WebView2, Win32 calls, shortcuts and system events. These covered gear placement at 100–200% scaling, opening settings from the tray icon, pausing and restarting.
+- Direct integration with Explorer, startup at sign-in and WebView2 availability on a target Windows PC remain unverified. Placing the wallpaper behind icons depends on the Windows shell version. The performance profile below covers the Linux test system. The MP4 shows the web panel with controlled timestamps and a simulated pointer. See the [desktop guide](desktop.md) for installation.
 
-## Астрономия
+## Astronomy
 
-Модуль Astronomy Engine 2.1.19 входит в приложение. Все восемь планет вычисляются на один и тот же абсолютный момент. Диапазон программы — с 1 января 1900 года по 31 декабря 2100 года включительно. Установка, смена страны и предыдущая работа приложения не влияют на результат. В режиме «Сейчас» программа заново получает время от системных часов для каждого расчёта.
+Helios bundles Astronomy Engine 2.1.19. It calculates all eight planet states for the same instant and supports January 1, 1900 through December 31, 2100, inclusive. The installation date, location and previous runtime have no effect on the result. In **Now** mode, each calculation reads the current system time.
 
-Для 18 дат взяты 144 геометрических вектора состояния NASA/JPL Horizons относительно центра Солнца `500@10`. Плоскость эклиптики J2000, система ICRF, астрономические единицы и сутки. Сравнение проведено до изменения масштаба. Максимумы относятся к разным планетам и моментам.
+The comparison used 144 geometric state vectors from NASA/JPL Horizons at 18 dates, relative to the Sun’s center (`500@10`). It used the J2000 ecliptic, the ICRF reference system, astronomical units and days. We compared the vectors before applying any display scaling. The maxima occurred on different planets and dates.
 
-| Показатель | Максимум в выборке | Планета |
+| Metric | Maximum in sample | Planet |
 |---|---:|---|
-| Угол между направлениями | 21,536″ ≈ 0,00598° | Меркурий |
-| Относительная ошибка расстояния | 0,005439 % | Меркурий |
-| Расхождение векторов положения | около 404 324 км | Нептун |
-| Расхождение векторов скорости | 9,569 м/с | Меркурий |
-| Угол между осями северных полюсов | 0,07432″ | Земля |
-| Угол между направлениями нулевых меридианов | 0,05986″ | Юпитер |
+| Angular separation of Sun-to-planet directions | 21.536″ ≈ 0.00598° | Mercury |
+| Relative distance error | 0.005439% | Mercury |
+| Magnitude of position vector difference | About 404,324 km | Neptune |
+| Magnitude of velocity vector difference | 9.569 m/s | Mercury |
+| North pole angular separation | 0.07432″ | Earth |
+| Prime meridian angular separation | 0.05986″ | Jupiter |
 
-Для проверки вращения взяты 128 ориентаций на 16 датах. Сопоставление со SPICE и ERFA учитывает одинаковое приближение UT1 ≈ UTC. При сравнении подсолнечной точки на Земле с независимым расчётом JPL + ERFA максимальная разница составила 1,8632″ по долготе и 0,8732″ по широте.
+Rotation tests covered 128 orientations on 16 dates. The SPICE and ERFA comparisons used the same UT1 ≈ UTC approximation. For Earth’s subsolar point, the largest differences from an independent JPL and ERFA calculation were 1.8632″ in longitude and 0.8732″ in latitude.
 
-Эти значения не гарантируют такую же точность во всём диапазоне. Секундная привязка относится ко времени, на которое получены координаты. Погрешность самих координат зависит от метода и даты. Для будущих лет действует последнее известное смещение TAI − UTC. При объявлении новой секунды координации нужно обновить таблицу в `app/astro.js`. Порядок обновления, допущения по времени и данные по каждой планете приведены в [описании эфемерид](astronomy.md).
+These sample values do not bound the error over the full date range. The one-second update interval describes when Helios samples the coordinates. The accuracy of the coordinates depends on the method and date. For future years, Helios uses the last known TAI − UTC offset. Update the table in `app/astro.js` when a new leap second is announced. See the [ephemeris notes](astronomy.md) for the update procedure, time assumptions and per-planet data.
 
-**Масштаб.** Радиус-векторы центрированы на Солнце. Длины сжаты монотонной функцией, направления сохранены. Например, в плоскости системы радиус 1 а. е. показан как 462 единицы, 30,07 а. е. — как 1 095. Размеры дисков увеличены отдельно. В тесных сближениях они уменьшаются при сохранении координат центров. Подробности приведены в [описании сцены](scene.md).
+**Display scaling.** Each position vector starts at the Sun. A monotonic function compresses its length while preserving its direction. In the system plane, 1 au maps to 462 scene units and 30.07 au maps to 1,095. The renderer enlarges the disks separately and shrinks them during close approaches without moving their centers. See the [scene description](scene.md).
 
-## Календарь, графика и поведение программы
+## Calendar, graphics and runtime behavior
 
-При проверках применялись тестовые входные моменты в процессах Node.js и Chromium. Системное время и часовой пояс ОС не менялись. Playwright подавал содержимое ZIP и автономного HTML через перехваченный тестовый адрес HTTPS. На этом стенде прямое открытие страниц `file://` ограничено политикой Chromium. Автономность проверялась по отсутствию внешних запросов. Локальное открытие двойным щелчком в Windows нужно проверить на рабочем компьютере.
+Node.js and Chromium tests supplied simulated instants inside those processes. The system clock and time zone stayed unchanged. Playwright served the ZIP contents and standalone HTML through an intercepted test HTTPS address. The Chromium policy on this system restricted direct `file://` access. Tests checked offline operation by monitoring for external requests. Opening the local HTML by double-clicking in Windows remains unverified.
 
-| Область | Проверка и результат |
+| Area | Test and result |
 |---|---|
-| Автоматические тесты | 27 из 27 тестов Node.js. Сверены положения, скорости, ориентации, знаки вращения, время, проекция, локальные карты и условия их распространения. |
-| Браузер | В [результатах Chromium](browser-tests.json) перечислена 21 пройденная группа проверок. Использовалась та же сборка, что в архиве Lively. |
-| Настоящий календарь | Проверены 27 и 28 декабря 2026, 27 января, 27 апреля, 27 июня и 27 декабря 2027, переходы через полночь, Новый год, 29 февраля 2028 и невисокосный 2100 год. |
-| Запуск и перерывы | После повторного запуска, паузы и пропуска нескольких лет в тестовой последовательности первый возобновлённый кадр использовал актуальный UTC. Проверены перевод входного времени назад, выход за границы дат, возврат к допустимой дате и восстановление WebGL после потери контекста. |
-| Часовые пояса | Одинаковые положения и оси в шести поясах Node.js. В браузере проверены Катманду, Киритимати и Нью-Йорк, оба перехода летнего времени, а также смена пояса в открытой вкладке. |
-| Ускорение | Проверены сутки и неделя за секунду, видимые дата, время и скорость, кнопка «Сейчас». После перезапуска восстанавливается 1:1. Настройки внешнего вида в автономном просмотре сохраняются отдельно. |
-| Камера и свет | Проверены правая система координат, направления освещения и ориентация Земли при четырёх видах камеры, совпадение начала расчётных орбит с центрами планет и направление скорости. |
-| Размер экрана | 12 060 комбинаций из 804 дат, пяти разрешений и трёх наборов углов. Проверено вписывание всех дисков и колец. При масштабе интерфейса 125 % окно 2048 × 1152 соответствует буферу 2560 × 1440. |
-| Сближения | При стандартном ракурсе на 2560 × 1440 в 3 653 ежедневных проверках начиная с 27 декабря 2026 года минимальный зазор между дисками планет составил 6,69 пикселя. Наименьший радиус планеты — 8,43 пикселя. Это выборка дисков без учёта ширины колец. |
-| Частота | Искусственные сигналы развёртки 60, 120 и 144 Гц дали ровно 30 и 60 вызовов отрисовки на тестовую секунду при соответствующем лимите. Фактическая скорость оборудования приведена отдельно. |
-| Долгая работа | Проверены изображения с интервалами 1/30 и 1/60 секунды при входном времени до пяти лет непрерывной работы. Исправлена потеря точности таймера частиц. При одинаковом времени повторная отрисовка совпадает, при движении пыли меняются пиксели. Это ускоренная проверка входных значений, реальный многолетний прогон не проводился. |
+| Automated tests | All 27 Node.js tests passed. They covered positions, velocities, orientations, rotation signs, time, projection, local maps and redistribution terms. |
+| Browser | The [Chromium results](browser-tests.json) list 21 groups of passing checks on the same build packaged for Lively. |
+| Calendar | Tests covered December 27 and 28, 2026, January 27, April 27, June 27 and December 27, 2027, midnight and New Year transitions, February 29, 2028 and the non-leap year 2100. |
+| Startup and interruptions | The first resumed frame used the current UTC instant after restart, pause and a simulated gap of several years. Tests also covered moving the input clock backward, leaving and reentering the supported date range and restoring a lost WebGL context. |
+| Time zones | Positions and axes matched across six time zones in Node.js. Browser tests covered Kathmandu, Kiritimati and New York, both daylight saving transitions and changing the time zone in an open tab. |
+| Fast forward | Tests covered a day or week per second, visible date, time and rate, and the **Now** button. Restarting restored 1:1 time. The standalone preview saved its display settings separately. |
+| Camera and lighting | Tests checked the right-handed coordinate system, light direction and Earth orientation across four camera views, the alignment of orbit starting points with planet centers, and velocity direction. |
+| Display size | All disks and rings fit in 12,060 combinations of 804 dates, five resolutions and three sets of camera angles. At 125% UI scaling, a 2048 × 1152 window mapped to a 2560 × 1440 buffer. |
+| Close approaches | At the default view and 2560 × 1440, 3,653 daily checks starting December 27, 2026 found a minimum gap of 6.69 pixels between planetary disks. The smallest planet radius was 8.43 pixels. This sample excludes ring width. |
+| Frame rate | Simulated refresh signals at 60, 120 and 144 Hz produced exactly 30 or 60 render calls per test second at the respective limits. Actual throughput on the test system is reported below. |
+| Long sessions | Tests compared frames 1/30 and 1/60 second apart at simulated uptimes of up to five years. A particle timer precision issue was fixed. Repeated renders at the same instant matched, and moving dust changed the pixels. The tests advanced input values to simulate elapsed years. |
 
-Настоящий кадр WebGL 2560 × 1440 и резервный JPEG получены в режиме «Сейчас» 27 декабря 2026 года в 16:42:37 UTC. Визуально проверены чистый вид, русские подписи, настройки, солнечная поверхность, освещение, текстуры, кольца и сближения. Звёздный фон проверен по пикселям последовательных кадров. Плазма, частицы, звёзды и облака художественные. Карты поверхности относятся к разным годам, в мозаике Меркурия есть небольшие полярные пробелы. См. [заметки о картах](maps.md).
+The 2560 × 1440 WebGL frame and fallback JPEG were captured in **Now** mode on December 27, 2026 at 16:42:37 UTC. Visual checks covered the unobstructed scene, Russian labels, settings, solar surface, lighting, textures, rings and close approaches. Pixel comparisons across consecutive frames checked the star field. Plasma, particles, stars and clouds are artistic effects. The surface maps span different years. Mercury’s mosaic has small gaps near the poles. See the [map notes](maps.md).
 
-Видеозапись панели настроек содержит 651 кадр 1600 × 900 с частотой 30 кадров/с. Тестовый указатель и управляемое время демонстрируют смену ракурса, яркости и режима времени. Видео длится 21,7 секунды и не содержит звука. Частота видео не измеряет быстродействие системы. Приложение рисует каждый кадр программно.
+The silent settings demo contains 651 frames at 1600 × 900 and 30 fps, lasting 21.7 seconds. A test pointer and controlled clock demonstrate changes to the camera, brightness and time mode. The app renders each frame dynamically. The recording’s frame rate gives no indication of system performance.
 
-## Измеренная нагрузка
+## Measured resource use
 
-В Chromium 156.0.8078.79 работал ANGLE с программным Vulkan SwiftShader. Выделенной видеокарты на стенде нет. Отрисовка выполнялась на ЦП. Измерялось окно 2560 × 1440. После прогрева для каждого режима учитывались все дочерние процессы теста, включая Chromium, его графический процесс и драйвер Playwright. [Полный журнал](profile-linux.json) содержит параметры, число кадров, длительность и пиковые выборки памяти.
+Chromium 156.0.8078.79 used ANGLE with the SwiftShader software Vulkan implementation. The test system had no dedicated GPU, so the CPU rendered the scene. We measured a 2560 × 1440 window after warm-up. Each run included the entire test process tree, including Chromium, its graphics process and the Playwright driver. The [full log](profile-linux.json) contains settings, frame counts, durations and peak memory samples.
 
-| Качество и лимит, кадр/с | Размер буфера | Кадров | Длительность, с | Кадров/с | Ядер ЦП | PSS, МиБ |
+| Quality and fps limit | Buffer size | Frames | Duration (s) | Render calls/s | CPU cores | PSS (MiB) |
 |---|---:|---:|---:|---:|---:|---:|
-| Высокое, 30 | 2560 × 1440 | 261 | 20,79 | 12,55 | 3,951 | 1067,5 |
-| Высокое, 60 | 2560 × 1440 | 268 | 20,74 | 12,92 | 3,950 | 1065,2 |
-| Сбалансированное, 30 | 2150 × 1210 | 342 | 20,76 | 16,48 | 3,939 | 1022,3 |
-| Экономичное, 30 | 1613 × 907 | 524 | 20,74 | 25,26 | 3,970 | 998,5 |
-| Пауза | 1613 × 907 | 0 | 20,53 | 0,00 | 0,014 | 967,8 |
+| High, 30 | 2560 × 1440 | 261 | 20.79 | 12.55 | 3.951 | 1067.5 |
+| High, 60 | 2560 × 1440 | 268 | 20.74 | 12.92 | 3.950 | 1065.2 |
+| Balanced, 30 | 2150 × 1210 | 342 | 20.76 | 16.48 | 3.939 | 1022.3 |
+| Eco, 30 | 1613 × 907 | 524 | 20.74 | 25.26 | 3.970 | 998.5 |
+| Paused | 1613 × 907 | 0 | 20.53 | 0.00 | 0.014 | 967.8 |
 
-Использование ЦП приведено в эквиваленте логических ядер. Например, 3,95 соответствует 395 % одного ядра при общем лимите 4. Память PSS учитывает общие страницы пропорционально. Измерялись вызовы отрисовки, частота физического вывода монитором на стенде не измерялась. Пауза оставляет текстуры в памяти. Аппаратное ускорение, нагрузка GPU и объём видеопамяти на целевой конфигурации остаются неизвестными.
+CPU use is expressed in logical core equivalents. For example, 3.95 represents 395% of one core under a four-core limit. Proportional set size (PSS) counts each process’s share of shared memory pages. The test counted render calls. The physical display refresh rate was outside the measurement scope. Pausing leaves textures in memory. Hardware acceleration, GPU load and video memory use on a Windows PC remain unknown.
 
-## Windows и переносимость
+## Windows and portability
 
-Сверены [официальный формат Lively](https://github.com/rocksdanister/lively/wiki/Lively-Wallpaper-File), [исходники проигрывателя](https://github.com/rocksdanister/lively/tree/bbffe033a85e5b4b6f65e127bd01efef72ffa703/src/Lively/Lively.Player.WebView2), JSON-схема параметров и обработка кнопок, паузы и возобновления. В качестве дополнительного бесплатного проигрывателя выбрана версия Lively Wallpaper 2.2.1.0 с WebView2. Проверки сообщений хоста проводились в браузере.
+We checked the [official Lively format](https://github.com/rocksdanister/lively/wiki/Lively-Wallpaper-File), the [player source](https://github.com/rocksdanister/lively/tree/bbffe033a85e5b4b6f65e127bd01efef72ffa703/src/Lively/Lively.Player.WebView2), the JSON settings schema and handling of buttons, pause and resume. The alternative free player is Lively Wallpaper 2.2.1.0 with WebView2. Browser tests simulated host messages.
 
-- В PowerShell 7.4.19 на Linux пройдено 67 проверок с тестовыми данными, включая имитацию регистрации Lively, запись прежних параметров, отказ от захвата экрана, подсчёт нагрузки и формирование CSV. PSScriptAnalyzer 1.24.0 не выдал замечаний при проверке совместимости с Windows PowerShell 5.1. Эти проверки не запускают Lively и не меняют оформление Windows.
-- Вспомогательный `Helios.deskthemepack` проверен независимым чтением CAB через libarchive. Внутри тема со штатным стилем и один JPEG, идентичный `fallback.jpg`. Применение цветов зависит от версии и настроек Windows.
-- Для проверки переносимости предусмотрены `tests/release_check.py` и `tests/guide_check.py`. Они проверяют вложенные ZIP, контрольные суммы, ссылки, совпадение исходных и встроенных изображений, все даты отчёта и вёрстку при ширине от 320 до 1366 пикселей. Инструкция по сборке находится в `README.md` исходного проекта.
+- PowerShell 7.4.19 on Linux passed 67 checks with fixtures, including simulated Lively registration, recording previous settings, declining screen capture, calculating resource use and exporting CSV. PSScriptAnalyzer 1.24.0 reported no Windows PowerShell 5.1 compatibility issues. These checks run without starting Lively or changing Windows personalization settings.
+- An independent CAB reader using libarchive verified `Helios.deskthemepack`. It contains a theme with a standard Windows style and one JPEG identical to `fallback.jpg`. Color application depends on the Windows version and settings.
+- `tests/release_check.py` and `tests/guide_check.py` verify nested ZIP archives, checksums, links, original and embedded image equality, all report dates and layout at widths from 320 to 1366 pixels. The source project’s `README.md` contains the build instructions.
 
-**Остаётся проверить в Windows** импорт в Lively, запуск при входе, панель задач, доступность и читаемость значков, сохранение параметров хостом, сон, полноэкранную игру, восстановление прежней темы и фактическую нагрузку. В [инструкции](windows.md) описаны эти шаги. В папке `windows` находятся помощники для записи параметров, возврата, замера нагрузки и локального снимка рабочего стола. Они не требуют прав администратора. Применение и восстановление прежней темы выполняются пользователем через настройки Windows.
+**Pending on Windows.** Verify Lively import, startup at sign-in, access to the taskbar and icons, icon legibility, host settings persistence, sleep and resume, full-screen gameplay, theme restoration and resource use. The [Windows guide](windows.md) covers these steps. The `windows` directory contains optional helpers for recording settings, restoring the desktop, measuring resource use and taking a local screenshot. They require no administrator rights. Users apply and restore themes manually in Windows settings.
 
-## Использованные средства
+## Tools and data sources
 
-| Этап | Средства |
+| Area | Tools |
 |---|---|
-| Приложение Windows 1.2 | C# 7.3, WinForms, Win32, WebView2 SDK 1.0.4443.33, .NET Framework 4.8, NuGet, PowerShell 7.4.19, Roslyn 4.9, Mono, Xvfb, ImageMagick. |
-| Сцена | JavaScript, HTML, CSS, WebGL 2, GLSL ES 3.00, C++17, GNU g++ 14.2, OpenMP и zlib. Карты NASA и NOAA, The Planetary Society и CelestiaContent. [Авторы и лицензии](../app/assets/maps/CREDITS.md). |
-| Астрономия | Astronomy Engine 2.1.19, NASA/JPL Horizons API, NAIF SPICE и файлы `pck00011.tpc` и `naif0012.tls`, SpiceyPy 8.4.0, pyerfa 2.0.1.5, NumPy, таблица USNO и бюллетень IERS. |
-| Сборка, профилирование и испытания | Python 3.12.14, zipfile, hashlib, libarchive, jsonschema, Node.js 24.22.3 и npm, Playwright 1.62, Chromium, ANGLE SwiftShader, psutil 7.2.2, Pillow 13 для чтения пикселей, PowerShell, PSScriptAnalyzer, FFmpeg и ffprobe 7.1.5, libx264. |
+| Windows app 1.2 | C# 7.3, WinForms, Win32, WebView2 SDK 1.0.4443.33, .NET Framework 4.8, NuGet, PowerShell 7.4.19, Roslyn 4.9, Mono, Xvfb, ImageMagick. |
+| Scene | JavaScript, HTML, CSS, WebGL 2, GLSL ES 3.00, C++17, GNU g++ 14.2, OpenMP and zlib. Maps from NASA, NOAA, The Planetary Society and CelestiaContent. [Credits and licenses](../app/assets/maps/CREDITS.md). |
+| Astronomy | Astronomy Engine 2.1.19, NASA/JPL Horizons API, NAIF SPICE, `pck00011.tpc`, `naif0012.tls`, SpiceyPy 8.4.0, pyerfa 2.0.1.5, NumPy, USNO offset table and IERS bulletin. |
+| Build, profiling and tests | Python 3.12.14, zipfile, hashlib, libarchive, jsonschema, Node.js 24.22.3, npm, Playwright 1.62, Chromium, ANGLE SwiftShader, psutil 7.2.2, Pillow 13 for pixel inspection, PowerShell, PSScriptAnalyzer, FFmpeg and ffprobe 7.1.5, libx264. |
 
-Windows, Lively и установочные пакеты WebView2 не входят в переносимый архив. Для самостоятельного варианта нужны WebView2, .NET Framework 4.8 и поддержка WebGL 2. Пакет для Lively запускается отдельно. Учётные записи в научных сервисах и обращения к NASA во время показа обоев не требуются.
+The portable archive excludes Windows, Lively and the WebView2 runtime installer. The standalone app requires WebView2, .NET Framework 4.8 and WebGL 2. The Lively package runs separately. During playback, Helios needs no scientific service accounts and sends no requests to NASA.

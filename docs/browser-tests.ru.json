@@ -1,0 +1,23 @@
+{
+  "The star field stays visible between frames.": "Фон сохраняется между кадрами",
+  "Dust and asteroids move continuously across animation intervals and at simulated uptimes of up to five years.": "Движение пыли и астероидов на границе интервала и при входном времени до пяти лет непрерывной работы",
+  "The gear opens the settings panel. The panel can switch sides, edits apply immediately and persist when Lively replays its settings, and reset restores the defaults.": "Шестерёнка, перенос панели, мгновенные изменения, сохранение при повторе свойств Lively и сброс",
+  "Helios detects the language, switches between English and Russian without moving the planets, remembers the selection and translates date warnings.": "RU и EN, автоматический язык, переключение без сдвига координат, сохранение выбора и сообщения о датах",
+  "The first launch works without an address, geolocation or a network connection.": "Первый запуск без адреса, геолокации и сети",
+  "Planetary positions update after one day, one month, four months, six months and a year, including across leap day.": "Сутки, месяц, четыре и шесть месяцев, год, високосный февраль",
+  "The model recalculates positions when the input clock moves backward.": "Перевод входного времени назад",
+  "Lively can pause and resume playback using either an object or a JSON string.": "Пауза и возобновление Lively через объект и строку JSON",
+  "The scene catches up to the current time after the window has been hidden for a long interval.": "Скрытие окна и возобновление после долгого интервала",
+  "Dates outside either end of the ephemeris range hide the outdated scene. A valid date restores it.": "Выход за обе границы эфемерид, скрытие устаревшей сцены и восстановление",
+  "Fast forward shows the simulated time at one week or one day per second. Choosing Now restores the exact real-time positions.": "Неделя/с, сутки/с, видимый момент моделирования, точный возврат в «Сейчас»",
+  "Russian labels, the clock, all three graphics presets and the frame rate display work.": "Русские подписи и часы, 3 уровня графики и показатель кадров",
+  "Planets and labels fit five window sizes, including 2560 × 1440 and a portrait display.": "Пять размеров окна, включая 2560×1440 и вертикальный экран",
+  "The renderer restores the WebGL context and reloads materials.": "Восстановление контекста WebGL с повторной загрузкой материалов",
+  "Relaunching after fast forward restores real time at 1∶1.": "Повторный запуск в 1:1, без сохранения ускоренного времени",
+  "The same UTC instant produces the same planetary positions in three time zones. Clock checks cover a fractional offset, a date change and both daylight saving transitions.": "Три пояса при одном UTC, дробное смещение, смена даты и оба перехода DST в браузере",
+  "The 30 and 60 fps limits hold at simulated refresh rates of 60, 120 and 144 Hz.": "Лимиты 30 и 60 при тестовых сигналах 60, 120 и 144 Гц",
+  "Changing the time zone while the page is open updates local time at a fixed UTC instant.": "Смена часового пояса открытой страницы при фиксированном UTC",
+  "The interface scales to 125% at a physical resolution of 2560 × 1440.": "Масштаб интерфейса 125 % при физическом разрешении 2560×1440",
+  "The HTML preview restores the saved view and returns to real time after a restart.": "HTML-просмотр сохраняет вид после перезапуска и возвращает реальное время",
+  "The original camera view and default settings can be restored, and PNG export works.": "Возврат к исходному ракурсу и заводским настройкам, экспорт PNG"
+}

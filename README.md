@@ -1,85 +1,92 @@
-# Гелиос · Солнечная система в реальном времени
+# Helios · The Solar System in real time
 
-**Русский** · [English](README.en.md)
+[Download for Windows](https://github.com/ffbw67jz2c-oss/helios/releases/download/v1.2.0/Helios-Install.zip) · [Release notes](https://github.com/ffbw67jz2c-oss/helios/releases/tag/v1.2.0) · [Build from source](#build-from-source) · [Russian guide](README.ru.md)
 
-**Живые обои для Windows 11 x64** с локальным расчётом положений восьми планет. Солнце остаётся в центре, а каждый новый день меняет конфигурацию планет на рабочем столе.
+Helios brings all eight planets to your **Windows 11** desktop. In real time, their positions follow your computer’s clock. Switch to **One week per second** to watch months of orbital motion in moments. Helios works offline, runs silently and needs no location data.
 
-[Скачать для Windows](https://github.com/ffbw67jz2c-oss/helios/releases/download/v1.2.0/Helios-Install.zip) · [Видео настроек, 22 с](https://github.com/ffbw67jz2c-oss/helios/releases/download/v1.2.0/Helios-Gear.mp4) · [Все файлы выпуска](https://github.com/ffbw67jz2c-oss/helios/releases/tag/v1.2.0) · [Сборка из исходников](docs/build.md)
+![The Sun, all eight planets and a golden asteroid belt against a dark star field](still/fallback.jpg)
 
-![Солнце, восемь планет и золотистый пояс астероидов на тёмном звёздном фоне](still/fallback.jpg)
+*WebGL frame at 2560 × 1440. [Map credits and usage terms](app/assets/maps/CREDITS.md).*
 
-*Кадр WebGL в разрешении 2560 × 1440. [Авторы карт и условия использования](app/assets/maps/CREDITS.md).*
+## Get started
 
-## Как сменить язык
+Choose one way to run Helios. Stop any other live wallpaper on the same display first.
 
-Вверху панели настроек нажмите **EN** для английского или **RU** для русского. Язык меню, подписи планет и даты изменятся сразу. Ракурс и скорость времени сохранятся. Выбор языка доступен и во время установки. При первом запуске программа использует русский язык для русскоязычной системы и английский для остальных языков.
-
-Для английской карточки в библиотеке Lively выберите [SolarSystem-Lively-EN.zip](https://github.com/ffbw67jz2c-oss/helios/releases/download/v1.2.0/SolarSystem-Lively-EN.zip). Обе версии обоев поддерживают переключение **RU / EN**.
-
-## Что происходит на экране
-
-В режиме **«Сейчас»** минута на рабочем столе соответствует минуте в Солнечной системе. Время берётся с системных часов. После сна или нескольких месяцев простоя программа вычисляет положения на текущую дату. В разных часовых поясах в один момент UTC вид планет при одинаковом ракурсе совпадает.
-
-Чтобы увидеть движение орбит за несколько секунд, откройте **Время → Неделя за секунду**. Кнопка **Сейчас** возвращает к реальному календарю. При новом запуске ускорение выключено.
-
-- У Земли отдельный облачный слой, ночные огни и граница дня и ночи. Кольца Сатурна отбрасывают тень.
-- Солнечная плазма, звёзды, пыль и астероиды создают движение между обновлениями координат.
-- В панели можно изменить наклон, азимут, поворот, масштаб, яркость, плотность пыли и видимость орбит. Есть подписи, местные часы, три уровня качества и лимиты 30 или 60 кадров/с.
-- Обои работают локально, без звука и запроса местоположения.
-
-## Установка
-
-| Версия | Что делать |
+| Version | How to run it |
 |---|---|
-| **[Установщик Windows x64](https://github.com/ffbw67jz2c-oss/helios/releases/download/v1.2.0/Helios-Install.zip)** | Распакуйте ZIP, откройте `Helios-Setup.exe` и нажмите **Установить и запустить**. Автозапуск можно отключить. |
-| [Переносимая](https://github.com/ffbw67jz2c-oss/helios/releases/download/v1.2.0/Helios-Portable-x64.zip) | Извлеките все файлы в одну папку и запустите `Helios.exe`. |
-| [Lively Wallpaper](https://github.com/ffbw67jz2c-oss/helios/releases/download/v1.2.0/SolarSystem-Lively.zip) | Перетащите ZIP без распаковки в [Lively](https://apps.microsoft.com/detail/9ntm2qc6qws7). Включите ввод мышью и дисковый кэш. |
-| [Просмотр без установки](https://github.com/ffbw67jz2c-oss/helios/releases/download/v1.2.0/Helios-Preview.html) | Скачайте HTML и откройте в Edge или Chrome с WebGL 2. Настройки открываются клавишей S или шестерёнкой. |
+| **[Windows x64 installer](https://github.com/ffbw67jz2c-oss/helios/releases/download/v1.2.0/Helios-Install.zip)** | Exit any previous version. Extract the ZIP, open `Helios-Setup.exe` and click **Install and launch**. Leave startup enabled to launch Helios when you sign in. |
+| [Portable app](https://github.com/ffbw67jz2c-oss/helios/releases/download/v1.2.0/Helios-Portable-x64.zip) | Extract everything into one folder and run `Helios.exe`. |
+| [Lively Wallpaper](https://github.com/ffbw67jz2c-oss/helios/releases/download/v1.2.0/SolarSystem-Lively-EN.zip) | Drag the ZIP into [Lively](https://apps.microsoft.com/detail/9ntm2qc6qws7) without extracting it. Enable mouse input and disk caching. |
+| [Browser preview](https://github.com/ffbw67jz2c-oss/helios/releases/download/v1.2.0/Helios-Preview.html) | Download the HTML file and open it in Edge or Chrome with WebGL 2. Click the gear or press **S**. Select **Save frame** to export a PNG. |
+
+The Lively package above gives you an English settings card in the Lively library. For a Russian card, use [SolarSystem-Lively.zip](https://github.com/ffbw67jz2c-oss/helios/releases/download/v1.2.0/SolarSystem-Lively.zip). Both packages let you switch the wallpaper interface between English and Russian.
 
 > [!IMPORTANT]
-> Самостоятельная версия рассчитана на основной монитор, .NET Framework 4.8, WebGL 2 и [WebView2 Evergreen](https://developer.microsoft.com/microsoft-edge/webview2/). Установщик и проигрыватель без цифровой подписи. Если Windows блокирует запуск, оставьте защиту включённой и воспользуйтесь Lively. Интеграция с Проводником проверена на моделях системных вызовов. Испытания на реальном рабочем столе Windows 11 ещё предстоят.
+> The standalone app uses the primary display and requires .NET Framework 4.8, WebGL 2 and the [WebView2 Evergreen Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). The installer and app are unsigned. If Windows blocks them, keep your security protections enabled and use the Lively package. Desktop integration has been tested with simulated Windows services. A live Windows 11 desktop test is still pending.
 
-Перед обновлением завершите прежнюю версию Гелиоса через меню у часов. Перед запуском отключите другие живые обои на том же экране. Нажмите **Win+D** и откройте шестерёнку справа вверху. Если её не видно, щёлкните по пустому месту рабочего стола или по значку Гелиоса рядом с часами. Параметры применяются сразу.
+To open the settings in the Windows app, press **Win+D** and click the gear at the top right. If the gear is hidden, click an empty spot on the desktop or the Helios icon next to the clock. [Watch the 22-second demo](https://github.com/ffbw67jz2c-oss/helios/releases/download/v1.2.0/Helios-Gear.mp4).
+
+## Explore the scene
+
+- **View** changes the camera angle, zoom, orbit lines and planet labels. Look for the shadow of Saturn’s rings or Earth’s night lights beneath the clouds.
+- **Time** shows the local clock and lets you watch a day or a week pass in one second. Select **Now** to return to real time. Each launch starts in **Now** mode.
+- **Graphics** adjusts the Sun’s brightness, dust and asteroid density. Choose one of three quality levels and a 30 or 60 fps limit.
+
+Changes take effect immediately. Click **Done** or press **Esc** to close the panel. **Reset all** restores the defaults.
+
+### Language and controls
+
+Select **EN** or **RU** at the top of the panel. The controls, planet labels and date display switch immediately. The camera stays in place and the simulation keeps running.
+
+On first use, Helios starts in Russian if Windows or the browser uses Russian, and in English otherwise. You can also select a language in the installer. Your choice persists when local storage is available. The standalone app, browser preview and Lively keep separate settings.
 
 <details>
-<summary>Показать панель настроек</summary>
+<summary>View the settings panel</summary>
 
-![Панель Гелиоса с ракурсом, масштабом и подписями планет](still/settings.png)
+![Helios settings showing camera controls and planet labels in English](still/settings-en.png)
 
-*Веб-версия панели. Стрелка переносит её в противоположный угол. [Сведения о картах](app/assets/maps/CREDITS.md).*
+*The arrow moves the panel to the opposite corner. [Map credits](app/assets/maps/CREDITS.md).*
 </details>
 
-**Как остановить.** Нажмите правой кнопкой на значок у часов и выберите **Выход**. Для удаления выберите **Отключить и убрать ярлыки…**. Стандартный фон Windows сохраняется. [Подробная инструкция](docs/desktop.md) · [Управление через Lively](docs/windows.md)
+### Stop or remove Helios
 
-## Как устроена модель
+To stop the Windows app, right-click its icon next to the clock and choose **Exit**. To uninstall, choose **Stop and remove shortcuts…** and confirm. After Helios exits, delete the version folder it opened. Helios leaves the original Windows background in place. If you use Lively, switch back to your previous wallpaper in its library. [Full setup and removal instructions](guide/README.en.txt)
 
-[Astronomy Engine 2.1.19](https://github.com/cosinekitty/astronomy/tree/v2.1.19) вычисляет гелиоцентрические координаты, скорости и ориентации на один момент времени. Сцена сохраняет направление от Солнца к каждой планете. Расстояния сжаты, а радиусы увеличены для читаемости. Текстуры и облака иллюстративны.
+## Time and accuracy
 
-Диапазон программы — **1900–2100 годы**. При сравнении с JPL Horizons на 18 контрольных датах максимальное угловое отклонение среди 144 положений составило **0,00598°**. Это результат выборки. Точность между контрольными датами может отличаться.
+In **Now** mode, one minute on the desktop equals one minute in the model. After sleep or months offline, Helios calculates the current positions directly. Two users viewing the same UTC instant with the same camera settings see the same planetary configuration, even in different time zones.
 
-[Расчёты и допущения](docs/astronomy.md) · [Графика и масштаб](docs/scene.md) · [Результаты испытаний](docs/verification.md) · [Интерактивный отчёт](https://github.com/ffbw67jz2c-oss/helios/releases/download/v1.2.0/Helios-Report.html)
+[Astronomy Engine 2.1.19](https://github.com/cosinekitty/astronomy/tree/v2.1.19) calculates heliocentric positions, velocities and orientations for the same moment. Helios preserves the direction from the Sun to each planet while compressing distances and enlarging the bodies for visibility. The cloud layers, plasma, dust and asteroids are artistic effects.
 
-## Быстрый старт для разработчика
+The supported range is **1900–2100**. Across 144 planetary positions on 18 test dates, the largest angular difference from NASA/JPL Horizons was **0.00598°**. The error may be larger between those dates.
 
-Для веб-сцены достаточно Python 3.11 или новее. В корне проекта выполните
+[Calculation details](docs/astronomy.md) · [Rendering and scale](docs/scene.md) · [Test results](docs/verification.md) · [Interactive report in Russian](https://github.com/ffbw67jz2c-oss/helios/releases/download/v1.2.0/Helios-Report.html)
+
+## Build from source
+
+The web version needs Python 3.11 or later. Run these commands from the project root.
 
 ```sh
 python tools/build.py --out dist
 python tests/release_check.py dist
 ```
 
-Откройте `dist/Helios-Preview.html`. Для сборки приложения Windows и установщика добавьте PowerShell 7.4+ и выполните `python tools/build.py --desktop`. При первом запуске сборщик загрузит две зависимости NuGet и проверит их контрольные суммы.
+Open `dist/Helios-Preview.html` to see the wallpaper. Open `dist/Helios-Report.en.html` to explore the accuracy tests in English.
 
-| Каталог | Содержимое |
+To build the Windows app and installer, install PowerShell 7.4 or later and run `python tools/build.py --desktop`. On the first run, the build downloads two NuGet dependencies and checks their SHA-256 hashes.
+
+| Directory | Contents |
 |---|---|
-| [app](app/) | Эфемериды, камера, модель времени, WebGL 2, GLSL, панель настроек и текстуры |
-| [native](native/) | C#, WinForms, WebView2, размещение за значками и установщик |
-| [windows](windows/) | PowerShell для записи параметров, замеров и локального снимка экрана |
-| [tools](tools/) | Сборка, генерация процедурных текстур, получение эталонных данных и запись демо |
-| [tests](tests/) | Проверки астрономии, календаря, графики, интерфейса и архивов |
+| [app](app/) | Astronomy, camera, clock, WebGL 2 renderer, GLSL shaders, settings and textures |
+| [native](native/) | Windows host, C# installer, WinForms, WebView2 and desktop integration |
+| [windows](windows/) | Optional PowerShell tools for recording settings, measuring resource use and capturing the desktop |
+| [tools](tools/) | Build scripts, procedural textures, reference data and demo capture |
+| [tests](tests/) | Astronomy, calendar, geometry, interface and packaging tests |
 
-[Сборка и тесты](docs/build.md) · [Сборка Windows x64](native/build/README.md) · [История изменений](CHANGELOG.md) · [Сообщить об ошибке](https://github.com/ffbw67jz2c-oss/helios/issues/new)
+The optional PowerShell utilities use Russian prompts. The [desktop integration guide](docs/desktop.md) and [Lively guide](docs/windows.md) explain their use in English.
 
-## Авторство и условия использования
+[Build and test notes](docs/build.md) · [Windows build details](native/build/README.md) · [Changelog](CHANGELOG.md) · [Report a bug](https://github.com/ffbw67jz2c-oss/helios/issues/new)
 
-[Условия проекта](LICENSE.md) и [авторы изображений](app/assets/maps/CREDITS.md) распространяются и на кадры из сцены. Astronomy Engine поставляется по лицензии MIT. Карты Юпитера и Сатурна распространяются по [CC BY 3.0](app/assets/maps/CC-BY-3.0.txt). Для остальных материалов действуют условия соответствующих правообладателей.
+## Credits and terms
+
+The [project terms](LICENSE.md) and [image credits](app/assets/maps/CREDITS.md) also apply to frames captured from the scene. Astronomy Engine uses the MIT license. The Jupiter and Saturn maps use [CC BY 3.0](app/assets/maps/CC-BY-3.0.txt). Other materials remain subject to their respective rights holders’ terms.
